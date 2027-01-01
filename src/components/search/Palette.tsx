@@ -34,6 +34,7 @@ export default function Palette() {
       "Open code explorer": () => go("code"),
       "Analyse impact": () => go("impact"),
       "Toggle sidebar": () => update((s) => ({ collapsed: !s.collapsed })),
+      "Export reports": () => go("reports"),
     }),
   };
   const close = () => update({ palette: false });

@@ -11,6 +11,7 @@ export type Page =
   | "architecture"
   | "impact"
   | "insights"
+  | "reports"
   | "search"
   | "bookmarks"
   | "";

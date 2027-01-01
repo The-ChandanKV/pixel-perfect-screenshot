@@ -50,6 +50,7 @@ const sections: [string, [Page | "workspace" | "settings", string, typeof Menu][
       ["visuals", "Visualizations", Orbit],
       ["assistant", "Assistant", MessageSquareText],
       ["search", "Search", Search],
+      ["reports", "Reports", FileDown],
     ],
   ],
   [
@@ -172,6 +173,9 @@ export function Shell({ id }: { id: string }) {
           <CheckCircle2 />
           Analyzed
         </small>
+        <button className="icon" title="Export" onClick={() => go("reports")}>
+          <Download />
+        </button>
         <Link className="icon" title="Settings" to="/settings">
           <Settings />
         </Link>
