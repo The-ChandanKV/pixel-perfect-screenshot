@@ -1,31 +1,40 @@
 import { analyzeRepository } from "../engine/analyze";
-import type { AnalysisProgress, RepositoryAnalysis, SourceInput } from "../types/repository";
+import { scan, type Selection } from "../services/importService";
+import type { Settings } from "../types/settings";
+import type { AnalysisProgress, StoredProject } from "../types/repository";
+export type RequestData = { selection: Selection; settings: Settings; id: string };
+export type WorkerResponse =
+  | { type: "progress"; progress: AnalysisProgress }
+  | { type: "complete"; project: StoredProject }
+  | { type: "error"; message: string };
 
-type WorkerRequest = { type: "analyze"; files: SourceInput[]; name: string; id: string } | { type: "cancel" };
-type WorkerResponse = { type: "progress"; progress: AnalysisProgress } | { type: "complete"; result: RepositoryAnalysis } | { type: "error"; message: string };
-
-const scope = self as unknown as {
-  onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null;
-  postMessage: (message: WorkerResponse) => void;
-};
-let cancelled = false;
-
-scope.onmessage = async (event) => {
-  if (event.data.type === "cancel") {
-    cancelled = true;
-    return;
-  }
-  cancelled = false;
+self.onmessage = async ({ data: { selection, settings, id } }: MessageEvent<RequestData>) => {
+  const send = (message: WorkerResponse) => self.postMessage(message);
+  const report = (progress: AnalysisProgress) => send({ type: "progress", progress });
   try {
-    const result = await analyzeRepository(
-      event.data.files,
-      event.data.name,
-      event.data.id,
-      (progress) => scope.postMessage({ type: "progress", progress }),
-      () => cancelled,
-    );
-    scope.postMessage({ type: "complete", result });
-  } catch (error) {
-    scope.postMessage({ type: "error", message: error instanceof Error ? error.message : "Analysis failed." });
+    const { name, files, warnings } = await scan(selection, settings, report);
+    const analysis = await analyzeRepository(files, name, id, report, undefined, {
+      large: settings.large,
+      coupling: settings.coupling,
+      fileLimit: settings.fileKB * 1000,
+      warnings,
+    });
+    send({
+      type: "complete",
+      project: {
+        id,
+        name,
+        analyzedAt: analysis.analyzedAt,
+        analysis,
+        sourceFiles: files,
+        positions: {},
+        bookmarks: [],
+      },
+    });
+  } catch (e) {
+    send({
+      type: "error",
+      message: e instanceof Error ? e.message : "Could not analyze this selection.",
+    });
   }
 };

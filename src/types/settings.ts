@@ -1,0 +1,41 @@
+import { z } from "zod";
+const integer = (max: number, min = 1) => z.number().int().min(min).max(max);
+export const schema = z.object({
+  theme: z.enum(["dark", "light", "system"]),
+  font: integer(26, 10),
+  reduced: z.boolean(),
+  ignore: z.string(),
+  fileKB: integer(20000),
+  repoMB: integer(500),
+  archiveMB: integer(1000),
+  count: integer(100000),
+  large: integer(1000000),
+  coupling: integer(10000),
+  direction: z.enum(["LR", "TB"]),
+  spacing: integer(240, 16),
+  style: z.enum(["default", "smoothstep", "straight"]),
+  map: z.boolean(),
+  animate: z.boolean(),
+  save: z.boolean(),
+  remember: z.boolean(),
+});
+export type Settings = z.infer<typeof schema>;
+export const defaults: Settings = {
+  theme: "dark",
+  font: 14,
+  reduced: false,
+  ignore: "",
+  fileKB: 1500,
+  repoMB: 100,
+  archiveMB: 250,
+  count: 15000,
+  large: 500,
+  coupling: 12,
+  direction: "LR",
+  spacing: 45,
+  style: "default",
+  map: true,
+  animate: true,
+  save: true,
+  remember: false,
+};
