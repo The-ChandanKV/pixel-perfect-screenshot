@@ -25,6 +25,7 @@ import { Route as ProjectIdImpactRouteImport } from './routes/project.$id.impact
 import { Route as ProjectIdInsightsRouteImport } from './routes/project.$id.insights'
 import { Route as ProjectIdQualityRouteImport } from './routes/project.$id.quality'
 import { Route as ProjectIdSearchRouteImport } from './routes/project.$id.search'
+import { Route as ProjectIdVisualsRouteImport } from './routes/project.$id.visuals'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -106,6 +107,11 @@ const ProjectIdSearchRoute = ProjectIdSearchRouteImport.update({
   path: '/search',
   getParentRoute: () => ProjectIdRoute,
 } as any)
+const ProjectIdVisualsRoute = ProjectIdVisualsRouteImport.update({
+  id: '/visuals',
+  path: '/visuals',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/project/$id/insights': typeof ProjectIdInsightsRoute
   '/project/$id/quality': typeof ProjectIdQualityRoute
   '/project/$id/search': typeof ProjectIdSearchRoute
+  '/project/$id/visuals': typeof ProjectIdVisualsRoute
   '/project/$id/': typeof ProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/project/$id/insights': typeof ProjectIdInsightsRoute
   '/project/$id/quality': typeof ProjectIdQualityRoute
   '/project/$id/search': typeof ProjectIdSearchRoute
+  '/project/$id/visuals': typeof ProjectIdVisualsRoute
   '/project/$id': typeof ProjectIdIndexRoute
 }
 export interface FileRoutesById {
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/project/$id/insights': typeof ProjectIdInsightsRoute
   '/project/$id/quality': typeof ProjectIdQualityRoute
   '/project/$id/search': typeof ProjectIdSearchRoute
+  '/project/$id/visuals': typeof ProjectIdVisualsRoute
   '/project/$id/': typeof ProjectIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/project/$id/insights'
     | '/project/$id/quality'
     | '/project/$id/search'
+    | '/project/$id/visuals'
     | '/project/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/project/$id/insights'
     | '/project/$id/quality'
     | '/project/$id/search'
+    | '/project/$id/visuals'
     | '/project/$id'
   id:
     | '__root__'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/project/$id/insights'
     | '/project/$id/quality'
     | '/project/$id/search'
+    | '/project/$id/visuals'
     | '/project/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -340,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectIdSearchRouteImport
       parentRoute: typeof ProjectIdRoute
     }
+    '/project/$id/visuals': {
+      id: '/project/$id/visuals'
+      path: '/visuals'
+      fullPath: '/project/$id/visuals'
+      preLoaderRoute: typeof ProjectIdVisualsRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
   }
 }
 
@@ -353,6 +372,7 @@ interface ProjectIdRouteChildren {
   ProjectIdInsightsRoute: typeof ProjectIdInsightsRoute
   ProjectIdQualityRoute: typeof ProjectIdQualityRoute
   ProjectIdSearchRoute: typeof ProjectIdSearchRoute
+  ProjectIdVisualsRoute: typeof ProjectIdVisualsRoute
   ProjectIdIndexRoute: typeof ProjectIdIndexRoute
 }
 
@@ -366,6 +386,7 @@ const ProjectIdRouteChildren: ProjectIdRouteChildren = {
   ProjectIdInsightsRoute: ProjectIdInsightsRoute,
   ProjectIdQualityRoute: ProjectIdQualityRoute,
   ProjectIdSearchRoute: ProjectIdSearchRoute,
+  ProjectIdVisualsRoute: ProjectIdVisualsRoute,
   ProjectIdIndexRoute: ProjectIdIndexRoute,
 }
 

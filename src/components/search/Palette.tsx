@@ -27,6 +27,7 @@ export default function Palette() {
     ...(p && {
       "Compare branches and projects": () => go("changes"),
       "Quality and technical debt": () => go("quality"),
+      "City, heatmap and call graphs": () => go("visuals"),
       "Open graph": () => go("graph"),
       "Open architecture": () => go("architecture"),
       "Open code explorer": () => go("code"),

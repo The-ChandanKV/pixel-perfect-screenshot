@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 export type Page =
   | "changes"
   | "quality"
+  | "visuals"
   | "graph"
   | "code"
   | "architecture"
