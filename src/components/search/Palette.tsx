@@ -26,6 +26,7 @@ export default function Palette() {
     Settings: () => navigate({ to: "/settings" }),
     ...(p && {
       "Open graph": () => go("graph"),
+      "Open architecture": () => go("architecture"),
       "Open code explorer": () => go("code"),
       "Analyse impact": () => go("impact"),
       "Toggle sidebar": () => update((s) => ({ collapsed: !s.collapsed })),

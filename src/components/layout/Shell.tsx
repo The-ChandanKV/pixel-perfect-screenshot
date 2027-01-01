@@ -36,6 +36,7 @@ const sections: [string, [Page | "workspace" | "settings", string, typeof Menu][
     [
       ["", "Overview", LayoutDashboard],
       ["graph", "Dependency Graph", Workflow],
+      ["architecture", "Architecture", Layers],
       ["code", "Code Explorer", FolderCode],
     ],
   ],

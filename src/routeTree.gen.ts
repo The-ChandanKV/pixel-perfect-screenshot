@@ -15,6 +15,7 @@ import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as ApiGithubRouteImport } from './routes/api.github'
 import { Route as ProjectIdRouteImport } from './routes/project.$id'
 import { Route as ProjectIdIndexRouteImport } from './routes/project.$id.index'
+import { Route as ProjectIdArchitectureRouteImport } from './routes/project.$id.architecture'
 import { Route as ProjectIdBookmarksRouteImport } from './routes/project.$id.bookmarks'
 import { Route as ProjectIdCodeRouteImport } from './routes/project.$id.code'
 import { Route as ProjectIdGraphRouteImport } from './routes/project.$id.graph'
@@ -50,6 +51,11 @@ const ProjectIdRoute = ProjectIdRouteImport.update({
 const ProjectIdIndexRoute = ProjectIdIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
+const ProjectIdArchitectureRoute = ProjectIdArchitectureRouteImport.update({
+  id: '/architecture',
+  path: '/architecture',
   getParentRoute: () => ProjectIdRoute,
 } as any)
 const ProjectIdBookmarksRoute = ProjectIdBookmarksRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
+  '/project/$id/architecture': typeof ProjectIdArchitectureRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/project/$id/architecture': typeof ProjectIdArchitectureRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
@@ -117,6 +125,7 @@ export interface FileRoutesById {
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
+  '/project/$id/architecture': typeof ProjectIdArchitectureRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/api/github'
     | '/project/$id'
+    | '/project/$id/architecture'
     | '/project/$id/bookmarks'
     | '/project/$id/code'
     | '/project/$id/graph'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workspace'
     | '/api/github'
+    | '/project/$id/architecture'
     | '/project/$id/bookmarks'
     | '/project/$id/code'
     | '/project/$id/graph'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/api/github'
     | '/project/$id'
+    | '/project/$id/architecture'
     | '/project/$id/bookmarks'
     | '/project/$id/code'
     | '/project/$id/graph'
@@ -221,6 +233,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectIdIndexRouteImport
       parentRoute: typeof ProjectIdRoute
     }
+    '/project/$id/architecture': {
+      id: '/project/$id/architecture'
+      path: '/architecture'
+      fullPath: '/project/$id/architecture'
+      preLoaderRoute: typeof ProjectIdArchitectureRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
     '/project/$id/bookmarks': {
       id: '/project/$id/bookmarks'
       path: '/bookmarks'
@@ -267,6 +286,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface ProjectIdRouteChildren {
+  ProjectIdArchitectureRoute: typeof ProjectIdArchitectureRoute
   ProjectIdBookmarksRoute: typeof ProjectIdBookmarksRoute
   ProjectIdCodeRoute: typeof ProjectIdCodeRoute
   ProjectIdGraphRoute: typeof ProjectIdGraphRoute
@@ -277,6 +297,7 @@ interface ProjectIdRouteChildren {
 }
 
 const ProjectIdRouteChildren: ProjectIdRouteChildren = {
+  ProjectIdArchitectureRoute: ProjectIdArchitectureRoute,
   ProjectIdBookmarksRoute: ProjectIdBookmarksRoute,
   ProjectIdCodeRoute: ProjectIdCodeRoute,
   ProjectIdGraphRoute: ProjectIdGraphRoute,
