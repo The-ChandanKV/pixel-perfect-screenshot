@@ -21,6 +21,7 @@ import { Route as ProjectIdCodeRouteImport } from './routes/project.$id.code'
 import { Route as ProjectIdGraphRouteImport } from './routes/project.$id.graph'
 import { Route as ProjectIdImpactRouteImport } from './routes/project.$id.impact'
 import { Route as ProjectIdInsightsRouteImport } from './routes/project.$id.insights'
+import { Route as ProjectIdQualityRouteImport } from './routes/project.$id.quality'
 import { Route as ProjectIdSearchRouteImport } from './routes/project.$id.search'
 
 const IndexRoute = IndexRouteImport.update({
@@ -83,6 +84,11 @@ const ProjectIdInsightsRoute = ProjectIdInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => ProjectIdRoute,
 } as any)
+const ProjectIdQualityRoute = ProjectIdQualityRouteImport.update({
+  id: '/quality',
+  path: '/quality',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
 const ProjectIdSearchRoute = ProjectIdSearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
   '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id/quality': typeof ProjectIdQualityRoute
   '/project/$id/search': typeof ProjectIdSearchRoute
   '/project/$id/': typeof ProjectIdIndexRoute
 }
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
   '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id/quality': typeof ProjectIdQualityRoute
   '/project/$id/search': typeof ProjectIdSearchRoute
   '/project/$id': typeof ProjectIdIndexRoute
 }
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
   '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id/quality': typeof ProjectIdQualityRoute
   '/project/$id/search': typeof ProjectIdSearchRoute
   '/project/$id/': typeof ProjectIdIndexRoute
 }
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/project/$id/graph'
     | '/project/$id/impact'
     | '/project/$id/insights'
+    | '/project/$id/quality'
     | '/project/$id/search'
     | '/project/$id/'
   fileRoutesByTo: FileRoutesByTo
@@ -162,6 +172,7 @@ export interface FileRouteTypes {
     | '/project/$id/graph'
     | '/project/$id/impact'
     | '/project/$id/insights'
+    | '/project/$id/quality'
     | '/project/$id/search'
     | '/project/$id'
   id:
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/project/$id/graph'
     | '/project/$id/impact'
     | '/project/$id/insights'
+    | '/project/$id/quality'
     | '/project/$id/search'
     | '/project/$id/'
   fileRoutesById: FileRoutesById
@@ -275,6 +287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectIdInsightsRouteImport
       parentRoute: typeof ProjectIdRoute
     }
+    '/project/$id/quality': {
+      id: '/project/$id/quality'
+      path: '/quality'
+      fullPath: '/project/$id/quality'
+      preLoaderRoute: typeof ProjectIdQualityRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
     '/project/$id/search': {
       id: '/project/$id/search'
       path: '/search'
@@ -292,6 +311,7 @@ interface ProjectIdRouteChildren {
   ProjectIdGraphRoute: typeof ProjectIdGraphRoute
   ProjectIdImpactRoute: typeof ProjectIdImpactRoute
   ProjectIdInsightsRoute: typeof ProjectIdInsightsRoute
+  ProjectIdQualityRoute: typeof ProjectIdQualityRoute
   ProjectIdSearchRoute: typeof ProjectIdSearchRoute
   ProjectIdIndexRoute: typeof ProjectIdIndexRoute
 }
@@ -303,6 +323,7 @@ const ProjectIdRouteChildren: ProjectIdRouteChildren = {
   ProjectIdGraphRoute: ProjectIdGraphRoute,
   ProjectIdImpactRoute: ProjectIdImpactRoute,
   ProjectIdInsightsRoute: ProjectIdInsightsRoute,
+  ProjectIdQualityRoute: ProjectIdQualityRoute,
   ProjectIdSearchRoute: ProjectIdSearchRoute,
   ProjectIdIndexRoute: ProjectIdIndexRoute,
 }

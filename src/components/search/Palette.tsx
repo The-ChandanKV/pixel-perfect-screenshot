@@ -25,6 +25,7 @@ export default function Palette() {
     "Toggle theme": toggleTheme,
     Settings: () => navigate({ to: "/settings" }),
     ...(p && {
+      "Quality and technical debt": () => go("quality"),
       "Open graph": () => go("graph"),
       "Open architecture": () => go("architecture"),
       "Open code explorer": () => go("code"),

@@ -45,6 +45,7 @@ const sections: [string, [Page | "workspace" | "settings", string, typeof Menu][
     [
       ["impact", "Impact Analysis", ScanSearch],
       ["insights", "Code Insights", Lightbulb],
+      ["quality", "Quality", Gauge],
       ["search", "Search", Search],
     ],
   ],
