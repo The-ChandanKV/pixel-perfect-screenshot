@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "benchmark": "bun scripts/benchmark.ts",
     "analyze": "bun scripts/cli.ts",
     "extension": "bun build integrations/vscode/extension.ts --external vscode --target=node --format=cjs --outfile=dist/extension.cjs && bun scripts/vsix.ts",
