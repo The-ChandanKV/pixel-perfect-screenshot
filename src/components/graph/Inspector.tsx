@@ -75,6 +75,9 @@ export function Inspector({
         <button className="btn" onClick={() => go("impact", path)}>
           Impact
         </button>
+        <button className="btn" onClick={() => go("assistant", path)}>
+          Explain
+        </button>
       </div>
       <Note key={path} path={path} />
       {[

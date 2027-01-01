@@ -5,6 +5,7 @@ export type Page =
   | "changes"
   | "quality"
   | "visuals"
+  | "assistant"
   | "graph"
   | "code"
   | "architecture"

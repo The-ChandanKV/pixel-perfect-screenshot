@@ -17,6 +17,7 @@ import { Route as ApiHistoryRouteImport } from './routes/api.history'
 import { Route as ProjectIdRouteImport } from './routes/project.$id'
 import { Route as ProjectIdIndexRouteImport } from './routes/project.$id.index'
 import { Route as ProjectIdArchitectureRouteImport } from './routes/project.$id.architecture'
+import { Route as ProjectIdAssistantRouteImport } from './routes/project.$id.assistant'
 import { Route as ProjectIdBookmarksRouteImport } from './routes/project.$id.bookmarks'
 import { Route as ProjectIdChangesRouteImport } from './routes/project.$id.changes'
 import { Route as ProjectIdCodeRouteImport } from './routes/project.$id.code'
@@ -65,6 +66,11 @@ const ProjectIdIndexRoute = ProjectIdIndexRouteImport.update({
 const ProjectIdArchitectureRoute = ProjectIdArchitectureRouteImport.update({
   id: '/architecture',
   path: '/architecture',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
+const ProjectIdAssistantRoute = ProjectIdAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => ProjectIdRoute,
 } as any)
 const ProjectIdBookmarksRoute = ProjectIdBookmarksRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/api/history': typeof ApiHistoryRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
+  '/project/$id/assistant': typeof ProjectIdAssistantRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/changes': typeof ProjectIdChangesRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/api/github': typeof ApiGithubRoute
   '/api/history': typeof ApiHistoryRoute
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
+  '/project/$id/assistant': typeof ProjectIdAssistantRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/changes': typeof ProjectIdChangesRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/api/history': typeof ApiHistoryRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
+  '/project/$id/assistant': typeof ProjectIdAssistantRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/changes': typeof ProjectIdChangesRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/api/history'
     | '/project/$id'
     | '/project/$id/architecture'
+    | '/project/$id/assistant'
     | '/project/$id/bookmarks'
     | '/project/$id/changes'
     | '/project/$id/code'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/api/github'
     | '/api/history'
     | '/project/$id/architecture'
+    | '/project/$id/assistant'
     | '/project/$id/bookmarks'
     | '/project/$id/changes'
     | '/project/$id/code'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/api/history'
     | '/project/$id'
     | '/project/$id/architecture'
+    | '/project/$id/assistant'
     | '/project/$id/bookmarks'
     | '/project/$id/changes'
     | '/project/$id/code'
@@ -296,6 +308,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectIdArchitectureRouteImport
       parentRoute: typeof ProjectIdRoute
     }
+    '/project/$id/assistant': {
+      id: '/project/$id/assistant'
+      path: '/assistant'
+      fullPath: '/project/$id/assistant'
+      preLoaderRoute: typeof ProjectIdAssistantRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
     '/project/$id/bookmarks': {
       id: '/project/$id/bookmarks'
       path: '/bookmarks'
@@ -364,6 +383,7 @@ declare module '@tanstack/react-router' {
 
 interface ProjectIdRouteChildren {
   ProjectIdArchitectureRoute: typeof ProjectIdArchitectureRoute
+  ProjectIdAssistantRoute: typeof ProjectIdAssistantRoute
   ProjectIdBookmarksRoute: typeof ProjectIdBookmarksRoute
   ProjectIdChangesRoute: typeof ProjectIdChangesRoute
   ProjectIdCodeRoute: typeof ProjectIdCodeRoute
@@ -378,6 +398,7 @@ interface ProjectIdRouteChildren {
 
 const ProjectIdRouteChildren: ProjectIdRouteChildren = {
   ProjectIdArchitectureRoute: ProjectIdArchitectureRoute,
+  ProjectIdAssistantRoute: ProjectIdAssistantRoute,
   ProjectIdBookmarksRoute: ProjectIdBookmarksRoute,
   ProjectIdChangesRoute: ProjectIdChangesRoute,
   ProjectIdCodeRoute: ProjectIdCodeRoute,

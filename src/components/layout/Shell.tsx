@@ -48,6 +48,7 @@ const sections: [string, [Page | "workspace" | "settings", string, typeof Menu][
       ["quality", "Quality", Gauge],
       ["changes", "Changes", GitCompare],
       ["visuals", "Visualizations", Orbit],
+      ["assistant", "Assistant", MessageSquareText],
       ["search", "Search", Search],
     ],
   ],
