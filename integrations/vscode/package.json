@@ -1,0 +1,27 @@
+{
+  "name": "repolens-local",
+  "displayName": "RepoLens Local",
+  "version": "0.1.0",
+  "publisher": "repolens-local",
+  "description": "Analyze the active workspace locally and open a self-contained report.",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization"
+  ],
+  "main": "./extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "repolens.analyze",
+        "title": "RepoLens: Analyze Workspace"
+      }
+    ]
+  }
+}
