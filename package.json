@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "benchmark": "bun scripts/benchmark.ts",
     "start": "node .output/server/index.mjs",
     "test:watch": "vitest"
   },

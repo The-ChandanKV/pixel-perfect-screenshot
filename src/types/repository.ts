@@ -14,7 +14,9 @@ export interface SymbolInfo {
 export interface ImportInfo {
   specifier: string;
   line: number;
-  type: "static" | "dynamic";
+  type: "static" | "dynamic" | "require" | "type" | "re-export";
+  names?: string[];
+  resolvedPath?: string;
 }
 
 export interface AnalyzedFile {
@@ -28,7 +30,12 @@ export interface AnalyzedFile {
   bytes: number;
   imports: ImportInfo[];
   exports: string[];
+  exportLines: Record<string, number>;
   symbols: SymbolInfo[];
+  fingerprint?: string;
+  complexity?: number;
+  functions?: { name: string; line: number; cost: number; calls: string[] }[];
+  namespace?: string;
   fullyAnalyzed: boolean;
   warnings: string[];
 }
@@ -43,7 +50,8 @@ export interface DependencyEdge {
 
 export interface AnalysisIssue {
   id: string;
-  category: "circular" | "coupling" | "large" | "isolated" | "unresolved";
+  category: "circular" | "coupling" | "large" | "isolated" | "unresolved" | "package" | "export";
+  recommendation: string;
   severity: "high" | "medium" | "low";
   file: string;
   title: string;
@@ -62,6 +70,7 @@ export interface RepositoryAnalysis {
   packageDependencies: string[];
   issues: AnalysisIssue[];
   warnings: string[];
+  detail?: import("../engine/quality").Details;
   metrics: {
     totalFiles: number;
     sourceFiles: number;
@@ -84,6 +93,7 @@ export interface AnalysisProgress {
   processed: number;
   total: number;
   detail: string;
+  warnings?: number;
 }
 
 export interface StoredProject {
@@ -91,5 +101,25 @@ export interface StoredProject {
   name: string;
   analyzedAt: string;
   analysis: RepositoryAnalysis;
+  github?: { slug: string; ref: string; private?: boolean };
+  rules?: import("../engine/quality").Rules;
+  notes?: Record<string, string>;
+  views?: {
+    name: string;
+    path: string;
+    input: string;
+    dir: string;
+    lang: string;
+    depth: number;
+    mode: string;
+    cycles: boolean;
+    external: boolean;
+    isolated: boolean;
+    grouped: boolean;
+    direction: "LR" | "TB";
+    positions: StoredProject["positions"];
+  }[];
   sourceFiles?: SourceInput[];
+  bookmarks: string[];
+  positions: Record<string, { x: number; y: number }>;
 }
