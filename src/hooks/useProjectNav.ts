@@ -6,6 +6,8 @@ export type Page =
   | "code"
   | "impact"
   | "insights"
+  | "search"
+  | "bookmarks"
   | "";
 export function useProjectNav() {
   const navigate = useNavigate(),

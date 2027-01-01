@@ -44,11 +44,13 @@ const sections: [string, [Page | "workspace" | "settings", string, typeof Menu][
     [
       ["impact", "Impact Analysis", ScanSearch],
       ["insights", "Code Insights", Lightbulb],
+      ["search", "Search", Search],
     ],
   ],
   [
     "Workspace",
     [
+      ["bookmarks", "Bookmarks", Bookmark],
       ["workspace", "Recent Projects", History],
       ["settings", "Settings", Settings],
     ],

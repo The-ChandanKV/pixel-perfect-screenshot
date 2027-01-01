@@ -15,10 +15,12 @@ import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as ApiGithubRouteImport } from './routes/api.github'
 import { Route as ProjectIdRouteImport } from './routes/project.$id'
 import { Route as ProjectIdIndexRouteImport } from './routes/project.$id.index'
+import { Route as ProjectIdBookmarksRouteImport } from './routes/project.$id.bookmarks'
 import { Route as ProjectIdCodeRouteImport } from './routes/project.$id.code'
 import { Route as ProjectIdGraphRouteImport } from './routes/project.$id.graph'
 import { Route as ProjectIdImpactRouteImport } from './routes/project.$id.impact'
 import { Route as ProjectIdInsightsRouteImport } from './routes/project.$id.insights'
+import { Route as ProjectIdSearchRouteImport } from './routes/project.$id.search'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -50,6 +52,11 @@ const ProjectIdIndexRoute = ProjectIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProjectIdRoute,
 } as any)
+const ProjectIdBookmarksRoute = ProjectIdBookmarksRouteImport.update({
+  id: '/bookmarks',
+  path: '/bookmarks',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
 const ProjectIdCodeRoute = ProjectIdCodeRouteImport.update({
   id: '/code',
   path: '/code',
@@ -70,6 +77,11 @@ const ProjectIdInsightsRoute = ProjectIdInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => ProjectIdRoute,
 } as any)
+const ProjectIdSearchRoute = ProjectIdSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -77,10 +89,12 @@ export interface FileRoutesByFullPath {
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
+  '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
   '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id/search': typeof ProjectIdSearchRoute
   '/project/$id/': typeof ProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -88,10 +102,12 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
   '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id/search': typeof ProjectIdSearchRoute
   '/project/$id': typeof ProjectIdIndexRoute
 }
 export interface FileRoutesById {
@@ -101,10 +117,12 @@ export interface FileRoutesById {
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
+  '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
   '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id/search': typeof ProjectIdSearchRoute
   '/project/$id/': typeof ProjectIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -115,10 +133,12 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/api/github'
     | '/project/$id'
+    | '/project/$id/bookmarks'
     | '/project/$id/code'
     | '/project/$id/graph'
     | '/project/$id/impact'
     | '/project/$id/insights'
+    | '/project/$id/search'
     | '/project/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -126,10 +146,12 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workspace'
     | '/api/github'
+    | '/project/$id/bookmarks'
     | '/project/$id/code'
     | '/project/$id/graph'
     | '/project/$id/impact'
     | '/project/$id/insights'
+    | '/project/$id/search'
     | '/project/$id'
   id:
     | '__root__'
@@ -138,10 +160,12 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/api/github'
     | '/project/$id'
+    | '/project/$id/bookmarks'
     | '/project/$id/code'
     | '/project/$id/graph'
     | '/project/$id/impact'
     | '/project/$id/insights'
+    | '/project/$id/search'
     | '/project/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -197,6 +221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectIdIndexRouteImport
       parentRoute: typeof ProjectIdRoute
     }
+    '/project/$id/bookmarks': {
+      id: '/project/$id/bookmarks'
+      path: '/bookmarks'
+      fullPath: '/project/$id/bookmarks'
+      preLoaderRoute: typeof ProjectIdBookmarksRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
     '/project/$id/code': {
       id: '/project/$id/code'
       path: '/code'
@@ -225,22 +256,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectIdInsightsRouteImport
       parentRoute: typeof ProjectIdRoute
     }
+    '/project/$id/search': {
+      id: '/project/$id/search'
+      path: '/search'
+      fullPath: '/project/$id/search'
+      preLoaderRoute: typeof ProjectIdSearchRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
   }
 }
 
 interface ProjectIdRouteChildren {
+  ProjectIdBookmarksRoute: typeof ProjectIdBookmarksRoute
   ProjectIdCodeRoute: typeof ProjectIdCodeRoute
   ProjectIdGraphRoute: typeof ProjectIdGraphRoute
   ProjectIdImpactRoute: typeof ProjectIdImpactRoute
   ProjectIdInsightsRoute: typeof ProjectIdInsightsRoute
+  ProjectIdSearchRoute: typeof ProjectIdSearchRoute
   ProjectIdIndexRoute: typeof ProjectIdIndexRoute
 }
 
 const ProjectIdRouteChildren: ProjectIdRouteChildren = {
+  ProjectIdBookmarksRoute: ProjectIdBookmarksRoute,
   ProjectIdCodeRoute: ProjectIdCodeRoute,
   ProjectIdGraphRoute: ProjectIdGraphRoute,
   ProjectIdImpactRoute: ProjectIdImpactRoute,
   ProjectIdInsightsRoute: ProjectIdInsightsRoute,
+  ProjectIdSearchRoute: ProjectIdSearchRoute,
   ProjectIdIndexRoute: ProjectIdIndexRoute,
 }
 
