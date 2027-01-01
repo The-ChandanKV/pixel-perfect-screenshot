@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "benchmark": "bun scripts/benchmark.ts",
+    "analyze": "bun scripts/cli.ts",
     "start": "node .output/server/index.mjs",
     "test:watch": "vitest"
   },

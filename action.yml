@@ -1,0 +1,34 @@
+name: RepoLens local analysis
+description: Analyze a checked-out folder without executing its contents
+inputs:
+  directory:
+    description: Folder to analyze
+    default: "."
+  min-score:
+    description: Minimum health score
+    default: "0"
+  report:
+    description: New HTML file path
+    default: "repolens.html"
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: "1.4.5"
+    - name: Prepare the trusted analyzer
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        bun install --frozen-lockfile --ignore-scripts
+    - name: Analyze without executing target code
+      shell: bash
+      env:
+        INPUT_DIR: ${{ inputs.directory }}
+        INPUT_MIN: ${{ inputs.min-score }}
+        INPUT_OUT: ${{ inputs.report }}
+      run: |
+        target="$(realpath -- "$INPUT_DIR")"
+        output="$(realpath -m -- "$INPUT_OUT")"
+        cd "$GITHUB_ACTION_PATH"
+        bun scripts/cli.ts "$target" --format html --out "$output" --min-score "$INPUT_MIN"
