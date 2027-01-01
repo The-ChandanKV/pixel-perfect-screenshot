@@ -13,10 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as ApiGithubRouteImport } from './routes/api.github'
+import { Route as ApiHistoryRouteImport } from './routes/api.history'
 import { Route as ProjectIdRouteImport } from './routes/project.$id'
 import { Route as ProjectIdIndexRouteImport } from './routes/project.$id.index'
 import { Route as ProjectIdArchitectureRouteImport } from './routes/project.$id.architecture'
 import { Route as ProjectIdBookmarksRouteImport } from './routes/project.$id.bookmarks'
+import { Route as ProjectIdChangesRouteImport } from './routes/project.$id.changes'
 import { Route as ProjectIdCodeRouteImport } from './routes/project.$id.code'
 import { Route as ProjectIdGraphRouteImport } from './routes/project.$id.graph'
 import { Route as ProjectIdImpactRouteImport } from './routes/project.$id.impact'
@@ -44,6 +46,11 @@ const ApiGithubRoute = ApiGithubRouteImport.update({
   path: '/api/github',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHistoryRoute = ApiHistoryRouteImport.update({
+  id: '/api/history',
+  path: '/api/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectIdRoute = ProjectIdRouteImport.update({
   id: '/project/$id',
   path: '/project/$id',
@@ -62,6 +69,11 @@ const ProjectIdArchitectureRoute = ProjectIdArchitectureRouteImport.update({
 const ProjectIdBookmarksRoute = ProjectIdBookmarksRouteImport.update({
   id: '/bookmarks',
   path: '/bookmarks',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
+const ProjectIdChangesRoute = ProjectIdChangesRouteImport.update({
+  id: '/changes',
+  path: '/changes',
   getParentRoute: () => ProjectIdRoute,
 } as any)
 const ProjectIdCodeRoute = ProjectIdCodeRouteImport.update({
@@ -100,9 +112,11 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/api/history': typeof ApiHistoryRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
+  '/project/$id/changes': typeof ProjectIdChangesRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
@@ -116,8 +130,10 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/api/history': typeof ApiHistoryRoute
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
+  '/project/$id/changes': typeof ProjectIdChangesRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
@@ -132,9 +148,11 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/api/history': typeof ApiHistoryRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
   '/project/$id/bookmarks': typeof ProjectIdBookmarksRoute
+  '/project/$id/changes': typeof ProjectIdChangesRoute
   '/project/$id/code': typeof ProjectIdCodeRoute
   '/project/$id/graph': typeof ProjectIdGraphRoute
   '/project/$id/impact': typeof ProjectIdImpactRoute
@@ -150,9 +168,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workspace'
     | '/api/github'
+    | '/api/history'
     | '/project/$id'
     | '/project/$id/architecture'
     | '/project/$id/bookmarks'
+    | '/project/$id/changes'
     | '/project/$id/code'
     | '/project/$id/graph'
     | '/project/$id/impact'
@@ -166,8 +186,10 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workspace'
     | '/api/github'
+    | '/api/history'
     | '/project/$id/architecture'
     | '/project/$id/bookmarks'
+    | '/project/$id/changes'
     | '/project/$id/code'
     | '/project/$id/graph'
     | '/project/$id/impact'
@@ -181,9 +203,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workspace'
     | '/api/github'
+    | '/api/history'
     | '/project/$id'
     | '/project/$id/architecture'
     | '/project/$id/bookmarks'
+    | '/project/$id/changes'
     | '/project/$id/code'
     | '/project/$id/graph'
     | '/project/$id/impact'
@@ -198,6 +222,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   WorkspaceRoute: typeof WorkspaceRoute
   ApiGithubRoute: typeof ApiGithubRoute
+  ApiHistoryRoute: typeof ApiHistoryRoute
   ProjectIdRoute: typeof ProjectIdRouteWithChildren
 }
 
@@ -231,6 +256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGithubRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/history': {
+      id: '/api/history'
+      path: '/api/history'
+      fullPath: '/api/history'
+      preLoaderRoute: typeof ApiHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/project/$id': {
       id: '/project/$id'
       path: '/project/$id'
@@ -257,6 +289,13 @@ declare module '@tanstack/react-router' {
       path: '/bookmarks'
       fullPath: '/project/$id/bookmarks'
       preLoaderRoute: typeof ProjectIdBookmarksRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
+    '/project/$id/changes': {
+      id: '/project/$id/changes'
+      path: '/changes'
+      fullPath: '/project/$id/changes'
+      preLoaderRoute: typeof ProjectIdChangesRouteImport
       parentRoute: typeof ProjectIdRoute
     }
     '/project/$id/code': {
@@ -307,6 +346,7 @@ declare module '@tanstack/react-router' {
 interface ProjectIdRouteChildren {
   ProjectIdArchitectureRoute: typeof ProjectIdArchitectureRoute
   ProjectIdBookmarksRoute: typeof ProjectIdBookmarksRoute
+  ProjectIdChangesRoute: typeof ProjectIdChangesRoute
   ProjectIdCodeRoute: typeof ProjectIdCodeRoute
   ProjectIdGraphRoute: typeof ProjectIdGraphRoute
   ProjectIdImpactRoute: typeof ProjectIdImpactRoute
@@ -319,6 +359,7 @@ interface ProjectIdRouteChildren {
 const ProjectIdRouteChildren: ProjectIdRouteChildren = {
   ProjectIdArchitectureRoute: ProjectIdArchitectureRoute,
   ProjectIdBookmarksRoute: ProjectIdBookmarksRoute,
+  ProjectIdChangesRoute: ProjectIdChangesRoute,
   ProjectIdCodeRoute: ProjectIdCodeRoute,
   ProjectIdGraphRoute: ProjectIdGraphRoute,
   ProjectIdImpactRoute: ProjectIdImpactRoute,
@@ -337,6 +378,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   WorkspaceRoute: WorkspaceRoute,
   ApiGithubRoute: ApiGithubRoute,
+  ApiHistoryRoute: ApiHistoryRoute,
   ProjectIdRoute: ProjectIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport

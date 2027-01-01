@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { selectFile, useWorkspace, update } from "../stores/workspace";
 import { useState, useEffect } from "react";
 export type Page =
+  | "changes"
   | "quality"
   | "graph"
   | "code"
