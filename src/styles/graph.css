@@ -1,0 +1,274 @@
+.canvas {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(var(--dot) 1px, transparent 1px) center/19px 19px,
+    var(--background);
+}
+.canvas.preview {
+  background:
+    radial-gradient(var(--dot) 1px, transparent 1px) center/19px 19px,
+    radial-gradient(ellipse at 20% 50%, #7644db15, transparent 65%),
+    var(--muted);
+}
+.canvas.full {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  width: 100vw;
+  height: 100dvh;
+}
+.canvas .react-flow {
+  background: transparent;
+  color-scheme: inherit;
+  overflow: hidden;
+}
+.canvas .tools {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 29px;
+  color: var(--muted-foreground);
+  border-radius: 5px;
+}
+.tools button svg {
+  width: 16px;
+  height: 16px;
+}
+.canvas .react-flow__minimap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  --xy-minimap-mask-background: var(--shadow);
+}
+.module {
+  width: 220px;
+  height: 90px;
+  padding: 11px 13px;
+  background: color-mix(in srgb, var(--card), var(--tone) 5%);
+  border: 1.4px solid color-mix(in srgb, var(--tone), var(--card) 44%);
+  border-radius: 11px;
+  box-shadow: 0 3px 12px var(--shadow);
+  font-size: 13px;
+  position: relative;
+}
+.module.picked,
+.module:hover {
+  border-color: var(--tone);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent),
+    0 0 25px color-mix(in srgb, var(--tone) 20%, transparent);
+}
+.module-line,
+.module-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.module-meta {
+  justify-content: space-between;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  border-top: 1px solid var(--border);
+  margin-top: 7px;
+  padding-top: 6px;
+}
+.module strong,
+.module small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  display: block;
+}
+.module .glyph {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  color: var(--tone);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.glyph svg {
+  width: 20px;
+  height: 20px;
+}
+.module.compact {
+  height: 51px;
+  width: 185px;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--muted), var(--tone) 9%);
+  border-radius: 10px;
+}
+.compact strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.compact .glyph {
+  background: none;
+  width: 22px;
+}
+.compact .glyph svg {
+  width: 22px;
+  height: 22px;
+}
+.compact .glyph:not(:has(svg)) {
+  color: var(--muted);
+  background: var(--tone);
+  height: 19px;
+  width: 19px;
+  border-radius: 3px;
+  font-size: 11px;
+  align-content: end;
+  font-weight: 750;
+}
+.compact.picked {
+  background: color-mix(in srgb, var(--muted), var(--tone) 18%);
+}
+.module .react-flow__handle {
+  background: var(--tone);
+  height: 8px;
+  width: 8px;
+  border: 1px solid var(--card);
+  border-radius: 50%;
+}
+.graph-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.toolbar,
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+}
+.toolbar h2 {
+  margin-right: auto;
+}
+.toolbar input:not([type="checkbox"]),
+.toolbar select,
+.toolbar .btn {
+  padding: 6px 9px;
+  max-width: 185px;
+  font-size: 12px;
+}
+.filters label {
+  font-size: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.legend {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  gap: 15px;
+  padding: 8px 15px;
+}
+.inspect,
+.tree {
+  height: 100%;
+  overflow: auto;
+  background: var(--muted);
+  padding: 16px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.inspect p,
+.inspect code,
+.inspect small {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.inspect section {
+  border-top: 1px solid var(--border);
+  padding: 14px 0 10px;
+  margin-top: 10px;
+}
+.inspect h3 {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.inspect section button {
+  display: block;
+  padding: 4px 0;
+  text-align: left;
+  max-width: 100%;
+  font-size: 12px;
+}
+.inspect .btn {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.context {
+  position: fixed;
+  z-index: 100;
+  width: 200px;
+  display: grid;
+  padding: 5px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: 0 6px 20px var(--shadow);
+  border-radius: 9px;
+}
+.context button {
+  text-align: left;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 5px;
+}
+.context button:hover {
+  background: var(--accent);
+}
+.empty,
+.more {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  z-index: 3;
+}
+@media (max-width: 760px) {
+  .legend {
+    gap: 8px;
+    font-size: 10px;
+  }
+  .toolbar {
+    padding: 9px;
+    gap: 5px;
+  }
+  .toolbar h2 {
+    width: 100%;
+  }
+  .toolbar input:not([type="checkbox"]) {
+    width: 36%;
+  }
+  .canvas .react-flow__minimap {
+    display: none;
+  }
+}

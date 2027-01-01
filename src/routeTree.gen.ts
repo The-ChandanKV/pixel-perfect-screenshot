@@ -10,11 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as ApiGithubRouteImport } from './routes/api.github'
+import { Route as ProjectIdRouteImport } from './routes/project.$id'
+import { Route as ProjectIdIndexRouteImport } from './routes/project.$id.index'
+import { Route as ProjectIdCodeRouteImport } from './routes/project.$id.code'
+import { Route as ProjectIdGraphRouteImport } from './routes/project.$id.graph'
+import { Route as ProjectIdImpactRouteImport } from './routes/project.$id.impact'
+import { Route as ProjectIdInsightsRouteImport } from './routes/project.$id.insights'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiGithubRoute = ApiGithubRouteImport.update({
@@ -22,31 +40,117 @@ const ApiGithubRoute = ApiGithubRouteImport.update({
   path: '/api/github',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectIdRoute = ProjectIdRouteImport.update({
+  id: '/project/$id',
+  path: '/project/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectIdIndexRoute = ProjectIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
+const ProjectIdCodeRoute = ProjectIdCodeRouteImport.update({
+  id: '/code',
+  path: '/code',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
+const ProjectIdGraphRoute = ProjectIdGraphRouteImport.update({
+  id: '/graph',
+  path: '/graph',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
+const ProjectIdImpactRoute = ProjectIdImpactRouteImport.update({
+  id: '/impact',
+  path: '/impact',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
+const ProjectIdInsightsRoute = ProjectIdInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => ProjectIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
+  '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/project/$id': typeof ProjectIdRouteWithChildren
+  '/project/$id/code': typeof ProjectIdCodeRoute
+  '/project/$id/graph': typeof ProjectIdGraphRoute
+  '/project/$id/impact': typeof ProjectIdImpactRoute
+  '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id/': typeof ProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
+  '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/project/$id/code': typeof ProjectIdCodeRoute
+  '/project/$id/graph': typeof ProjectIdGraphRoute
+  '/project/$id/impact': typeof ProjectIdImpactRoute
+  '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id': typeof ProjectIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
+  '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/project/$id': typeof ProjectIdRouteWithChildren
+  '/project/$id/code': typeof ProjectIdCodeRoute
+  '/project/$id/graph': typeof ProjectIdGraphRoute
+  '/project/$id/impact': typeof ProjectIdImpactRoute
+  '/project/$id/insights': typeof ProjectIdInsightsRoute
+  '/project/$id/': typeof ProjectIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/github'
+  fullPaths:
+    | '/'
+    | '/settings'
+    | '/workspace'
+    | '/api/github'
+    | '/project/$id'
+    | '/project/$id/code'
+    | '/project/$id/graph'
+    | '/project/$id/impact'
+    | '/project/$id/insights'
+    | '/project/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/github'
-  id: '__root__' | '/' | '/api/github'
+  to:
+    | '/'
+    | '/settings'
+    | '/workspace'
+    | '/api/github'
+    | '/project/$id/code'
+    | '/project/$id/graph'
+    | '/project/$id/impact'
+    | '/project/$id/insights'
+    | '/project/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/settings'
+    | '/workspace'
+    | '/api/github'
+    | '/project/$id'
+    | '/project/$id/code'
+    | '/project/$id/graph'
+    | '/project/$id/impact'
+    | '/project/$id/insights'
+    | '/project/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SettingsRoute: typeof SettingsRoute
+  WorkspaceRoute: typeof WorkspaceRoute
   ApiGithubRoute: typeof ApiGithubRoute
+  ProjectIdRoute: typeof ProjectIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +162,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/github': {
       id: '/api/github'
       path: '/api/github'
@@ -65,12 +183,77 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGithubRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/project/$id': {
+      id: '/project/$id'
+      path: '/project/$id'
+      fullPath: '/project/$id'
+      preLoaderRoute: typeof ProjectIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/project/$id/': {
+      id: '/project/$id/'
+      path: '/'
+      fullPath: '/project/$id/'
+      preLoaderRoute: typeof ProjectIdIndexRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
+    '/project/$id/code': {
+      id: '/project/$id/code'
+      path: '/code'
+      fullPath: '/project/$id/code'
+      preLoaderRoute: typeof ProjectIdCodeRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
+    '/project/$id/graph': {
+      id: '/project/$id/graph'
+      path: '/graph'
+      fullPath: '/project/$id/graph'
+      preLoaderRoute: typeof ProjectIdGraphRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
+    '/project/$id/impact': {
+      id: '/project/$id/impact'
+      path: '/impact'
+      fullPath: '/project/$id/impact'
+      preLoaderRoute: typeof ProjectIdImpactRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
+    '/project/$id/insights': {
+      id: '/project/$id/insights'
+      path: '/insights'
+      fullPath: '/project/$id/insights'
+      preLoaderRoute: typeof ProjectIdInsightsRouteImport
+      parentRoute: typeof ProjectIdRoute
+    }
   }
 }
 
+interface ProjectIdRouteChildren {
+  ProjectIdCodeRoute: typeof ProjectIdCodeRoute
+  ProjectIdGraphRoute: typeof ProjectIdGraphRoute
+  ProjectIdImpactRoute: typeof ProjectIdImpactRoute
+  ProjectIdInsightsRoute: typeof ProjectIdInsightsRoute
+  ProjectIdIndexRoute: typeof ProjectIdIndexRoute
+}
+
+const ProjectIdRouteChildren: ProjectIdRouteChildren = {
+  ProjectIdCodeRoute: ProjectIdCodeRoute,
+  ProjectIdGraphRoute: ProjectIdGraphRoute,
+  ProjectIdImpactRoute: ProjectIdImpactRoute,
+  ProjectIdInsightsRoute: ProjectIdInsightsRoute,
+  ProjectIdIndexRoute: ProjectIdIndexRoute,
+}
+
+const ProjectIdRouteWithChildren = ProjectIdRoute._addFileChildren(
+  ProjectIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SettingsRoute: SettingsRoute,
+  WorkspaceRoute: WorkspaceRoute,
   ApiGithubRoute: ApiGithubRoute,
+  ProjectIdRoute: ProjectIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
