@@ -1,8 +1,27 @@
 import type { SourceInput } from "../types/repository";
 
 const demoFiles: Record<string, string> = {
-  "package.json": JSON.stringify({ name: "northstar-store", private: true, dependencies: { react: "^19.0.0", "react-dom": "^19.0.0", "@tanstack/react-router": "^1.0.0", zod: "^4.0.0", lucide-react: "^0.5.0" }, devDependencies: { typescript: "^5.8.0", vite: "^6.0.0" } }, null, 2),
-  "tsconfig.json": JSON.stringify({ compilerOptions: { baseUrl: ".", paths: { "@/*": ["src/*"] } } }, null, 2),
+  "package.json": JSON.stringify(
+    {
+      name: "northstar-store",
+      private: true,
+      dependencies: {
+        react: "^19.0.0",
+        "react-dom": "^19.0.0",
+        "@tanstack/react-router": "^1.0.0",
+        zod: "^4.0.0",
+        "lucide-react": "^0.5.0",
+      },
+      devDependencies: { typescript: "^5.8.0", vite: "^6.0.0" },
+    },
+    null,
+    2,
+  ),
+  "tsconfig.json": JSON.stringify(
+    { compilerOptions: { baseUrl: ".", paths: { "@/*": ["src/*"] } } },
+    null,
+    2,
+  ),
   "src/main.tsx": `import { StrictMode } from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./App";\nimport "./styles.css";\ncreateRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);`,
   "src/App.tsx": `import { CatalogPage } from "./pages/CatalogPage";\nimport { CartPage } from "./pages/CartPage";\nimport { StoreProvider } from "./context/StoreContext";\nimport { Navbar } from "./components/Navbar";\nexport default function App() { return <StoreProvider><Navbar /><CatalogPage /><CartPage /></StoreProvider>; }`,
   "src/styles.css": `:root { font-family: Inter, sans-serif; color: #20232a; background: #f7f7f4; }\n.card { border-radius: 12px; box-shadow: 0 2px 12px #1111; }`,

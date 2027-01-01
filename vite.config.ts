@@ -10,6 +10,22 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  serverFnErrorLogger: false,
+  ssrErrorLogger: false,
+  nitro: { preset: "node-server" },
+  vite: {
+    optimizeDeps: {
+      include: [
+        "typescript",
+        "dagre",
+        "dagre/dist/dagre.min.js",
+        "fflate",
+        "cmdk",
+        "@radix-ui/react-dialog",
+        "html-to-image",
+      ],
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
