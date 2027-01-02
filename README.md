@@ -198,3 +198,13 @@ React 19, TypeScript, TanStack Start, Vite, Tailwind v4, shadcn/ui and Lucide pr
 Computed imports, package export conditions, inherited TypeScript configurations and framework conventions may need manual review. The graph progressively reveals large result sets. Browser memory, storage quotas and canvas sizes limit very large imports and exports. Static impact is an estimate. It cannot establish runtime behavior or prove an export is unused.
 
 Future work includes compiler-backed resolution for more languages, incremental reanalysis and broader cross-browser profiling.
+
+## Contributing
+
+Contributions are welcome!
+
+- Found a bug? Open an issue.
+- Have an idea? Submit a feature request.
+- Want to contribute? Check issues labelled `good first issue`.
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
