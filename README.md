@@ -11,10 +11,10 @@ Explore a repository in your browser without an account, API key or cloud databa
 Use Bun and a current Node.js release. This checkout was exercised with Bun 1.4.5 and Node 26.14.0 on Windows. Install dependencies in the **RepoLens checkout only**. Imported projects need no installation.
 
 ```sh
-git clone https://github.com/The-ChandanKV/pixel-perfect-screenshot.git RepoLens
-cd RepoLens
+git clone https://github.com/The-ChandanKV/Repolens.git
+cd Repolens
 bun install --frozen-lockfile
-bun run dev --host 127.0.0.1 --port 5173
+bun run dev
 ```
 
 Open [the local app](http://127.0.0.1:5173/). Select **Explore Live Demo** to try the sample, or **Open a Repository** to select a folder, ZIP or GitHub project. For an existing checkout, skip the clone and change into that directory. The new implementation must be present in your checkout.
