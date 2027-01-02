@@ -1,0 +1,49 @@
+# Opt-in example: Scheduled / manual architecture & quality history refresh.
+# Local-only RepoLens works without any hosted service or schedule.
+# Replace version tags below with reviewed full commit SHAs before enabling in production.
+
+name: RepoLens Scheduled Refresh
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly Monday 06:00 UTC
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out target repository
+        uses: actions/checkout@v4 # Pin to reviewed commit SHA in production
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Check out trusted RepoLens analyzer
+        uses: actions/checkout@v4 # Pin to reviewed commit SHA in production
+        with:
+          repository: The-ChandanKV/pixel-perfect-screenshot
+          ref: main # Pin to a reviewed tag or commit SHA
+          path: tools/repolens
+          persist-credentials: false
+
+      - name: Analyze and export SPDX SBOM + HTML + history
+        uses: ./tools/repolens
+        with:
+          directory: source
+          format: spdx
+          report: sbom.spdx.json
+          history-out: quality-history.json
+
+      - name: Upload weekly snapshot artifacts
+        uses: actions/upload-artifact@v4 # Pin to reviewed commit SHA in production
+        with:
+          name: repolens-weekly-snapshot
+          path: |
+            sbom.spdx.json
+            quality-history.json
+          retention-days: 30

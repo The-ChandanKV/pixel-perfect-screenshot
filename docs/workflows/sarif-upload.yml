@@ -1,0 +1,53 @@
+# Opt-in example: Export RepoLens findings as SARIF 2.1.0 and upload to GitHub Code Scanning.
+# Required permissions:
+#   contents: read        - read repository files
+#   security-events: write - upload SARIF results to GitHub Code Scanning
+# Keep any optional repository tokens in GitHub Actions Secrets — never inline them.
+# Replace version tags below with reviewed full commit SHAs before enabling in production.
+
+name: RepoLens SARIF Upload
+
+on:
+  workflow_dispatch:
+  # Uncomment to run automatically on pushes/PRs after reviewing permissions:
+  # push:
+  #   branches: [main]
+  # pull_request:
+  #   branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  sarif:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out target repository
+        uses: actions/checkout@v4 # Pin to reviewed commit SHA in production
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Check out trusted RepoLens analyzer
+        uses: actions/checkout@v4 # Pin to reviewed commit SHA in production
+        with:
+          repository: The-ChandanKV/pixel-perfect-screenshot
+          ref: main # Pin to a reviewed tag or commit SHA
+          path: tools/repolens
+          persist-credentials: false
+
+      - name: Scan and emit SARIF 2.1.0
+        uses: ./tools/repolens
+        with:
+          directory: source
+          format: sarif
+          report: repolens.sarif
+          # Keep min-score at 0 so the SARIF file is still uploaded below.
+          min-score: "0"
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3 # Pin to reviewed commit SHA in production
+        with:
+          sarif_file: repolens.sarif
+          category: repolens

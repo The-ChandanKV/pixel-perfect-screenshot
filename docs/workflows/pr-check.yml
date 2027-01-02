@@ -1,0 +1,63 @@
+# Opt-in example: PR quality gate using least-privilege permissions.
+# Replace @v4 / @v2 tags with reviewed full commit SHAs before enabling in production.
+# RepoLens never executes target repository code or installs target dependencies.
+
+name: RepoLens PR Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  # Opt in only if you add a step that posts PR comments or check annotations:
+  # pull-requests: write
+  # checks: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out target repository
+        uses: actions/checkout@v4 # Pin to reviewed commit SHA in production
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Check out trusted RepoLens analyzer
+        uses: actions/checkout@v4 # Pin to reviewed commit SHA in production
+        with:
+          repository: The-ChandanKV/pixel-perfect-screenshot
+          ref: main # Pin to a reviewed tag or commit SHA
+          path: tools/repolens
+          persist-credentials: false
+
+      - name: Run RepoLens quality check
+        uses: ./tools/repolens
+        with:
+          directory: source
+          format: json
+          report: repolens-result.json
+          min-score: "70"
+          max-cycles: "2"
+          max-security-high: "0"
+          history-out: repolens-history.json
+
+      - name: Generate redacted portable HTML report
+        if: always()
+        uses: ./tools/repolens
+        with:
+          directory: source
+          format: portable
+          report: repolens-report.html
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4 # Pin to reviewed commit SHA in production
+        with:
+          name: repolens-report
+          path: |
+            repolens-result.json
+            repolens-report.html
+            repolens-history.json
+          retention-days: 14

@@ -4,15 +4,52 @@ inputs:
   directory:
     description: Folder to analyze
     default: "."
-  min-score:
-    description: Minimum health score
-    default: "0"
+  format:
+    description: Output format (html, portable, json, markdown, sarif, spdx, cyclonedx, text)
+    default: "html"
   report:
-    description: New HTML file path
+    description: New output file path
     default: "repolens.html"
+  rules:
+    description: Optional path to rules JSON file
+    default: ""
+  advisories:
+    description: Optional path to offline advisory JSON file
+    default: ""
+  coverage:
+    description: Optional path to LCOV/Cobertura/Istanbul/JUnit/Vitest report
+    default: ""
+  history-in:
+    description: Optional previous quality history JSON path
+    default: ""
+  history-out:
+    description: Optional updated quality history JSON output path
+    default: ""
+  min-score:
+    description: Minimum health score (0..100)
+    default: "0"
+  max-debt:
+    description: Optional maximum technical debt points
+    default: ""
+  max-cycles:
+    description: Optional maximum circular dependency groups
+    default: ""
+  max-security-high:
+    description: Optional maximum high-severity security indicators
+    default: ""
+  max-complexity:
+    description: Optional maximum single-function complexity
+    default: ""
+  max-unresolved:
+    description: Optional maximum unresolved local imports
+    default: ""
+  min-coverage:
+    description: Optional minimum line coverage percentage
+    default: ""
 runs:
   using: composite
   steps:
+    # Review and pin this action to a verified full commit SHA in production workflows.
     - uses: oven-sh/setup-bun@v2
       with:
         bun-version: "1.4.5"
@@ -25,10 +62,35 @@ runs:
       shell: bash
       env:
         INPUT_DIR: ${{ inputs.directory }}
-        INPUT_MIN: ${{ inputs.min-score }}
+        INPUT_FORMAT: ${{ inputs.format }}
         INPUT_OUT: ${{ inputs.report }}
+        INPUT_RULES: ${{ inputs.rules }}
+        INPUT_ADVISORIES: ${{ inputs.advisories }}
+        INPUT_COVERAGE: ${{ inputs.coverage }}
+        INPUT_HISTORY_IN: ${{ inputs.history-in }}
+        INPUT_HISTORY_OUT: ${{ inputs.history-out }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_MAX_DEBT: ${{ inputs.max-debt }}
+        INPUT_MAX_CYCLES: ${{ inputs.max-cycles }}
+        INPUT_MAX_SEC_HIGH: ${{ inputs.max-security-high }}
+        INPUT_MAX_COMPLEXITY: ${{ inputs.max-complexity }}
+        INPUT_MAX_UNRESOLVED: ${{ inputs.max-unresolved }}
+        INPUT_MIN_COVERAGE: ${{ inputs.min-coverage }}
       run: |
         target="$(realpath -- "$INPUT_DIR")"
         output="$(realpath -m -- "$INPUT_OUT")"
+        args=("$target" "--format" "$INPUT_FORMAT" "--out" "$output" "--min-score" "$INPUT_MIN_SCORE")
+        [ -n "$INPUT_RULES" ] && args+=("--rules" "$(realpath -- "$INPUT_RULES")")
+        [ -n "$INPUT_ADVISORIES" ] && args+=("--advisories" "$(realpath -- "$INPUT_ADVISORIES")")
+        [ -n "$INPUT_COVERAGE" ] && args+=("--coverage" "$(realpath -- "$INPUT_COVERAGE")")
+        [ -n "$INPUT_HISTORY_IN" ] && args+=("--history" "$(realpath -m -- "$INPUT_HISTORY_IN")")
+        [ -n "$INPUT_HISTORY_OUT" ] && args+=("--history-out" "$(realpath -m -- "$INPUT_HISTORY_OUT")")
+        [ -n "$INPUT_MAX_DEBT" ] && args+=("--max-debt" "$INPUT_MAX_DEBT")
+        [ -n "$INPUT_MAX_CYCLES" ] && args+=("--max-cycles" "$INPUT_MAX_CYCLES")
+        [ -n "$INPUT_MAX_SEC_HIGH" ] && args+=("--max-security-high" "$INPUT_MAX_SEC_HIGH")
+        [ -n "$INPUT_MAX_COMPLEXITY" ] && args+=("--max-complexity" "$INPUT_MAX_COMPLEXITY")
+        [ -n "$INPUT_MAX_UNRESOLVED" ] && args+=("--max-unresolved" "$INPUT_MAX_UNRESOLVED")
+        [ -n "$INPUT_MIN_COVERAGE" ] && args+=("--min-coverage" "$INPUT_MIN_COVERAGE")
+        [ -n "${GITHUB_SHA:-}" ] && args+=("--commit" "$GITHUB_SHA")
         cd "$GITHUB_ACTION_PATH"
-        bun scripts/cli.ts "$target" --format html --out "$output" --min-score "$INPUT_MIN"
+        bun scripts/cli.ts "${args[@]}"
