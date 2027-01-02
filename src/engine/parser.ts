@@ -1,8 +1,20 @@
 import ts from "typescript";
 import { parseOther } from "./languages";
-import { fingerprint } from "./fingerprint";
-import type { SourceInput, AnalyzedFile, SymbolInfo, ImportInfo } from "../types/repository";
-import { detectLanguage, normalizePath, shouldIgnore } from "./scanner";
+import { contentHash, fingerprint } from "./fingerprint";
+import type {
+  SourceInput,
+  AnalyzedFile,
+  SymbolInfo,
+  ImportInfo,
+  FunctionMetrics,
+} from "../types/repository";
+import {
+  detectLanguage,
+  isGeneratedFile,
+  isTestFile,
+  normalizePath,
+  shouldIgnore,
+} from "./scanner";
 
 function parseScript(file: AnalyzedFile, text: string) {
   const kind =
@@ -23,8 +35,13 @@ function parseScript(file: AnalyzedFile, text: string) {
   const exported = (name: string, node: ts.Node) => {
     file.exportLines[name] = line(node);
   };
-  const symbol = (name: string, kind: SymbolInfo["kind"], node: ts.Node) => {
-    file.symbols.push({ name, kind, line: line(node) });
+  const symbol = (name: string, kind: SymbolInfo["kind"], node: ts.Node, isExported?: boolean) => {
+    file.symbols.push({
+      name,
+      kind,
+      line: line(node),
+      ...(isExported !== undefined ? { exported: isExported } : {}),
+    });
   };
   const initializerKind = (value: ts.Expression | undefined) =>
     value && (ts.isArrowFunction(value) || ts.isFunctionExpression(value))
@@ -35,10 +52,10 @@ function parseScript(file: AnalyzedFile, text: string) {
   for (const node of source.statements) {
     const modifiers = ts.canHaveModifiers(node) ? ts.getModifiers(node) : undefined;
     const def = modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword);
+    const hasExport = modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
     const add = (name: string, kind: SymbolInfo["kind"], at: ts.Node = node) => {
-      symbol(name, kind, at);
-      if (modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword))
-        exported(def ? "default" : name, at);
+      symbol(name, kind, at, hasExport);
+      if (hasExport) exported(def ? "default" : name, at);
     };
     if (ts.isFunctionDeclaration(node)) add(node.name?.text ?? "default", "function");
     else if (ts.isClassDeclaration(node)) add(node.name?.text ?? "default", "class");
@@ -55,7 +72,7 @@ function parseScript(file: AnalyzedFile, text: string) {
     } else if (ts.isExportAssignment(node)) {
       exported("default", node);
       const k = initializerKind(node.expression);
-      if (k !== "variable") symbol("default", k, node);
+      if (k !== "variable") symbol("default", k, node, true);
     } else if (
       ts.isExpressionStatement(node) &&
       ts.isBinaryExpression(node.expression) &&
@@ -66,13 +83,14 @@ function parseScript(file: AnalyzedFile, text: string) {
       );
       if (match) {
         exported(match[1] ?? "default", node);
-        symbol(match[1] ?? "default", initializerKind(node.expression.right), node);
+        symbol(match[1] ?? "default", initializerKind(node.expression.right), node, true);
       }
     }
   }
   file.exports = Object.keys(file.exportLines);
-  const functions = (file.functions = [
-    { name: "<module>", line: 1, cost: 1, calls: [] as string[] },
+  const exportedSet = new Set(file.exports);
+  const functions: FunctionMetrics[] = (file.functions = [
+    { name: "<module>", line: 1, cost: 1, calls: [], callDetails: [] },
   ]);
   let current = functions[0]!;
   function visit(node: ts.Node, parent?: ts.Node) {
@@ -86,7 +104,14 @@ function parseScript(file: AnalyzedFile, text: string) {
             ? "default"
             : undefined);
       if (name) {
-        current = { name, line: line(node), cost: 1, calls: [] };
+        current = {
+          name,
+          line: line(node),
+          cost: 1,
+          calls: [],
+          callDetails: [],
+          exported: exportedSet.has(name),
+        };
         functions.push(current);
       }
     }
@@ -116,11 +141,28 @@ function parseScript(file: AnalyzedFile, text: string) {
           : null;
     if (callee && (ts.isIdentifier(callee) || ts.isPropertyAccessExpression(callee))) {
       const name = ts.isIdentifier(callee) ? callee.text : callee.name.text;
+      const qualifier =
+        ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)
+          ? callee.expression.text
+          : undefined;
       if (current.calls.length < 500 && !current.calls.includes(name)) current.calls.push(name);
+      if (current.callDetails && current.callDetails.length < 250) {
+        current.callDetails.push({
+          name,
+          line: line(callee),
+          ...(qualifier ? { qualifier } : {}),
+        });
+      }
     }
     const record = (s: ts.Node | undefined, type: ImportInfo["type"], names = ["*"]) => {
       if (s && ts.isStringLiteralLike(s))
-        file.imports.push({ specifier: s.text, type, line: line(node), names });
+        file.imports.push({
+          specifier: s.text,
+          type,
+          line: line(node),
+          names,
+          confidence: "ast",
+        });
     };
     if (ts.isImportDeclaration(node)) {
       const clause = node.importClause,
@@ -167,6 +209,7 @@ function parseScript(file: AnalyzedFile, text: string) {
   }
   visit(source);
   file.complexity = functions.reduce((max, f) => Math.max(f.cost, max), 1);
+  file.analysisMode = "ast";
 }
 
 export function parseFile(input: SourceInput): AnalyzedFile | undefined {
@@ -193,6 +236,10 @@ export function parseFile(input: SourceInput): AnalyzedFile | undefined {
     symbols: [],
     fullyAnalyzed: format.parse,
     fingerprint: fingerprint(input.content),
+    contentHash: contentHash(input.content),
+    analysisMode: format.parse ? "ast" : "metadata",
+    generated: isGeneratedFile(path, input.content),
+    isTest: isTestFile(path),
     warnings: [],
   };
   if (!format.parse) {
@@ -204,6 +251,7 @@ export function parseFile(input: SourceInput): AnalyzedFile | undefined {
     parseScript(base, input.content);
   } catch {
     base.fullyAnalyzed = false;
+    base.analysisMode = "metadata";
     base.warnings.push("Parsing failed. Metadata only.");
   }
   return base;

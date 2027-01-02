@@ -1,5 +1,7 @@
 export type SourceKind = "tsx" | "ts" | "jsx" | "js" | "css" | "json" | "other";
 
+export type AnalysisMode = "ast" | "structured-parser" | "heuristic" | "metadata";
+
 export interface SourceInput {
   path: string;
   content: string;
@@ -7,8 +9,9 @@ export interface SourceInput {
 
 export interface SymbolInfo {
   name: string;
-  kind: "function" | "class" | "interface" | "type" | "variable" | "enum";
+  kind: "function" | "class" | "interface" | "type" | "variable" | "enum" | "struct" | "trait";
   line: number;
+  exported?: boolean;
 }
 
 export interface ImportInfo {
@@ -16,7 +19,24 @@ export interface ImportInfo {
   line: number;
   type: "static" | "dynamic" | "require" | "type" | "re-export";
   names?: string[];
+  alias?: string;
   resolvedPath?: string;
+  confidence?: "ast" | "structured-parser" | "heuristic";
+}
+
+export interface CallDetail {
+  name: string;
+  qualifier?: string;
+  line: number;
+}
+
+export interface FunctionMetrics {
+  name: string;
+  line: number;
+  cost: number;
+  calls: string[];
+  callDetails?: CallDetail[];
+  exported?: boolean;
 }
 
 export interface AnalyzedFile {
@@ -33,9 +53,13 @@ export interface AnalyzedFile {
   exportLines: Record<string, number>;
   symbols: SymbolInfo[];
   fingerprint?: string;
+  contentHash?: string;
   complexity?: number;
-  functions?: { name: string; line: number; cost: number; calls: string[] }[];
+  functions?: FunctionMetrics[];
   namespace?: string;
+  analysisMode?: AnalysisMode;
+  generated?: boolean;
+  isTest?: boolean;
   fullyAnalyzed: boolean;
   warnings: string[];
 }
@@ -46,6 +70,8 @@ export interface DependencyEdge {
   specifier: string;
   line: number;
   kind: "internal" | "external" | "unresolved";
+  confidence?: "ast" | "structured-parser" | "heuristic";
+  names?: string[];
 }
 
 export interface AnalysisIssue {
@@ -71,6 +97,8 @@ export interface RepositoryAnalysis {
   issues: AnalysisIssue[];
   warnings: string[];
   detail?: import("../engine/quality").Details;
+  security?: import("../engine/security").SecurityReport;
+  inventory?: import("../engine/dependencies").DependencyInventory;
   metrics: {
     totalFiles: number;
     sourceFiles: number;
@@ -103,6 +131,12 @@ export interface StoredProject {
   analysis: RepositoryAnalysis;
   github?: { slug: string; ref: string; private?: boolean };
   rules?: import("../engine/quality").Rules;
+  boundaries?: import("../engine/boundaries").BoundaryRule[];
+  history?: import("../engine/history").QualitySnapshot[];
+  queries?: import("../services/graphQuery").SavedQuery[];
+  testMap?: import("../engine/testMap").TestMapSummary;
+  sarif?: import("../engine/sarif").SarifImportResult;
+  advisories?: import("../engine/dependencies").Advisory[];
   notes?: Record<string, string>;
   views?: {
     name: string;
