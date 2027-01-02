@@ -69,11 +69,11 @@ Keep the local server running. After installation, local folders, ZIPs and the d
 | Impact Analysis | Follow reverse dependencies by depth. Expand a row to see its import path to the changed file. |
 | Code Insights | Review cycles, coupling, large files, missing imports and possible isolation or unused exports. Inspect the evidence before acting. |
 | Changes | Compare snapshots with a color-coded dependency map. Select a change type to filter the file list. Inspect new cycles and dependency version changes. |
-| Quality | Review health, debt, duplicate code and complexity. Define forbidden imports and entry points in Rules. Import an existing LCOV file for line coverage. Check declared and locked npm dependencies against a license allowlist. |
-| Visualizations | Rotate the file city, inspect complexity, follow function calls and entry paths, and view API, database and workspace connections. |
+| Quality | Review health, debt, duplicate code and complexity. Run local security checks (heuristic indicators requiring review) with source-to-sink taint paths. Inspect direct/transitive dependencies, import offline advisories, export SPDX 2.3 and CycloneDX 1.5 SBOMs. Import/export SARIF 2.1.0 with stable fingerprints. Track quality history trends across snapshots/commits. Import LCOV, Cobertura XML, Istanbul JSON, JUnit XML, or Vitest/Jest JSON test/coverage reports. |
+| Visualizations | Rotate the file city, inspect complexity, follow function calls and entry paths, and view API, database, Entry → API → DB flow and workspace connections. |
 | Assistant | Ask about a file, its consumers or cycles. Generate a reading guide, refactoring suggestions and a README locally. The assistant combines a small intent classifier with ranked evidence and templates. |
-| Search | Find files, directories, top-level declarations, exports and text. Use Ctrl+K or Cmd+K for commands and navigation. |
-| Reports | Download a standalone HTML report, JSON, CSV, Markdown, Mermaid and SVG or use browser printing for PDF. For a PNG, open the graph and use **Download PNG**. |
+| Search | Find files, directories, top-level declarations, exports and text with cached indexing. Use Ctrl+K or Cmd+K for commands and navigation. |
+| Reports | Download a standalone HTML report, portable interactive redacted HTML report, SARIF 2.1.0, SPDX 2.3 / CycloneDX 1.5 SBOM, quality history JSON, JSON, CSV, Markdown, Mermaid and SVG or use browser printing for PDF. For a PNG, open the graph and use **Download PNG**. |
 | Settings | Choose appearance, motion, editor size, layout defaults, thresholds, import limits and local retention. |
 
 ![Dependency map and file inspector](docs/screenshots/graph.png)
@@ -88,9 +88,10 @@ On browsers offering a directory handle, **Workspace → Watch folder** checks n
 
 | Level | Formats |
 | --- | --- |
-| AST, symbols and static imports | JS, JSX, TS, TSX, MJS, CJS, MTS, CTS |
-| Heuristic imports and symbols | Python, Java, C, C++, Go, Rust, C#, PHP, Kotlin |
+| AST, symbols and static imports | JS, JSX, TS, TSX, MJS, CJS, MTS, CTS (TypeScript compiler) |
+| Token-aware structured parser (imports, multiline trees, aliases, visibility, complexity, calls) | Python, Java, C, C++, Go, Rust, C#, PHP, Kotlin |
 | Schema relationships | SQL CREATE TABLE and Prisma models with explicit relations |
+| Manifests & lockfiles | `package.json`, `package-lock.json`, `yarn.lock`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `Cargo.lock`, `go.mod`, `composer.json`, `composer.lock` |
 | Source, search and metadata | HTML, CSS, SCSS, JSON, Markdown, YAML, Go module descriptors |
 
 The TypeScript compiler parses syntax without executing project code. Resolution checks relative paths, extension and index candidates, and nearby JSONC tsconfig or jsconfig mappings. An iterative graph traversal finds strongly connected groups. Breadth-first search computes reverse reachability and shortest directed paths. See [Architecture](ARCHITECTURE.md) for counting rules and limitations.
@@ -130,27 +131,26 @@ Run from this trusted RepoLens checkout. Pass the target folder as an argument. 
 ```sh
 bun run analyze ./src
 bun run analyze ./src --format json
-bun run analyze ./src --format html --out review.html
-bun run analyze ./src --format markdown --out onboarding.md
-bun run analyze ./src --rules rules.json --min-score 70
+bun run analyze ./src --format sarif --out repolens.sarif
+bun run analyze ./src --format spdx --out sbom.spdx.json
+bun run analyze ./src --format cyclonedx --out sbom.cdx.json
+bun run analyze ./src --format portable --redact-paths --redact-metadata --interactive --out share.html
+bun run analyze ./src --rules rules.json --min-score 70 --max-cycles 2 --max-security-high 0
+bun run analyze ./src --cache .repolens-cache.json --history history.json --history-out history.json
+bun run analyze ./src --advisories advisories.json --coverage lcov.info --sarif external.sarif
 bun run extension
 ```
 
-Output files must be new. A score below the requested minimum returns exit code 2 and still produces a report. Other errors return 1. A rules file accepts any subset of these fields.
+Output files must be new. Any missed threshold (`--min-score`, `--max-debt`, `--max-cycles`, `--max-security-high`, `--max-complexity`, `--max-unresolved`, `--min-coverage`) returns exit code 2 and still produces a report. Other errors return 1.
 
-```json
-{
-  "complexity": 10,
-  "lines": 500,
-  "entries": "main.ts",
-  "boundary": "services/ -> components/",
-  "licenses": "MIT, Apache-2.0, ISC"
-}
-```
+In VS Code choose **Extensions → Install from VSIX**, select `dist/repolens.vsix`. In a **trusted** local workspace, RepoLens starts a local stdio Language Server Protocol (`server.cjs`) providing diagnostics, hover details, go to definition, find references, code actions, multi-root workspace support, incremental updates, request cancellation, **RepoLens: Preview Dependencies & Dependents**, and **RepoLens: Analyze Workspace**. Untrusted workspaces disable both the LSP server and commands.
 
-Use exact paths relative to the scanned directory for entries. Omit that field to infer entry points. Boundaries match case-sensitive path fragments with one pair per line. License checks use the declared identifiers available in package manifests and npm lockfiles. Unknown and compound licenses need manual review.
+Copy-paste opt-in CI workflow templates live under `docs/workflows/`:
+- `pr-check.yml`: PR quality threshold gate (`permissions: contents: read`)
+- `sarif-upload.yml`: Opt-in SARIF 2.1.0 upload to GitHub Code Scanning (`security-events: write`)
+- `scheduled-refresh.yml`: Manual/scheduled SBOM and quality history snapshot refresh
 
-In VS Code choose **Extensions → Install from VSIX**, select `dist/repolens.vsix` and run **RepoLens: Analyze Workspace** from the command palette in a trusted local folder. The extension opens an offline HTML report in a script-disabled panel.
+Replace action version tags with reviewed full commit SHAs before enabling in production. Optional GitHub PR comment / check-run posting is strictly opt-in behind same-origin loopback checks and explicit confirmation per write.
 
 The [composite GitHub Action](action.yml) works with a trusted checkout of this analyzer and a separate source checkout. For a manual run, put the following steps in a Linux job with read-only repository access. Check out the analyzer at a trusted revision under `tools/repolens` and the repository to analyze under `source`. The action installs the analyzer's locked dependencies with lifecycle scripts disabled. The HTML stays on the runner unless you explicitly add an artifact upload.
 

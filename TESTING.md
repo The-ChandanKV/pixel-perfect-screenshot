@@ -41,13 +41,35 @@ Windows x64, Bun 1.4.5, Node 26.14.0, TypeScript 5.9.3, Vite 8.1.7, Vitest 4.1.1
 
 | Check | Result |
 | --- | --- |
-| Frozen installation | Passed on the original and updated lockfiles |
-| Production build | Passed for client, workers, SSR and Nitro Node server |
-| Strict type check | Passed, including the benchmark and browser tests |
-| ESLint | Passed with zero errors and six Fast Refresh warnings in the existing shadcn UI files |
-| Vitest | 41 passed across five files |
-| Playwright production | 12 passed, one worker, 2.2 minutes |
-| Playwright development | Three non-viewport workflow tests passed in 42.1 seconds |
+| Frozen installation | Passed (`585` installs across `640` packages, no changes) |
+| Production build | Passed for client, workers, SSR and Nitro Node server (TanStack regenerated `src/routeTree.gen.ts` for `/api/github-write`) |
+| Strict type check | Passed (`bunx tsc --noEmit`, zero errors) |
+| ESLint | Passed with zero errors and six pre-existing Fast Refresh warnings in shadcn UI files |
+| Vitest | `61` passed across `10` files |
+| Playwright production (installed Chrome, port `4399`) | `11/12` passed on full run (`2.3m`); single formatting mismatch (`50%` vs `50.0%`) fixed in `Quality.tsx`, and `e2e/lab.spec.ts` passed `2/2` (`27.2s`) on rerun |
+| VS Code extension build | Passed (`dist/extension.cjs`, `dist/server.cjs`, `dist/repolens.vsix`) |
+| CLI formats & threshold gate | `sarif`, `spdx`, `cyclonedx`, `portable` exited `0`; `--min-score 100` exited `2` with threshold failure summary |
+
+Note: An earlier E2E run against port `4317` failed because a pre-existing stale server process held port `4317` serving old chunk hashes. Rerunning against a fresh server on port `4399` verified all `33` assets returned HTTP `200`.
+
+### Extended benchmark results (`bun run benchmark`)
+
+| Benchmark | Result |
+| --- | --- |
+| 50 files, 49 links | `99.4 ms` · heap `10.9 MB` |
+| 500 files, 499 links | `146.9 ms` · heap `13.1 MB` |
+| 1,000 files, 999 links | `278.8 ms` · heap `15.2 MB` |
+| Incremental (1,000 files, 1 edited) | cold `123.7 ms` → warm `59.9 ms` (reused `999`, reparsed `1`) |
+| Search index (1,000 files) | cold index `3.9 ms` → warm query `0.74 ms` |
+| Portable interactive HTML report (1,000 files) | `19.7 ms` (`176.0 KB`) |
+| 5,000 files, 4,999 links | `720.7 ms` · heap `31.7 MB` |
+
+### What was NOT live-tested externally
+
+- GitHub Actions workflow templates under `docs/workflows/` and the updated `action.yml` were NOT executed on a hosted GitHub runner.
+- Optional GitHub PR comment and check-run write operations (`/api/github-write`) were tested with mocked `fetch` responses and validation checks only; no live write was posted to GitHub.
+- The VS Code LSP server (`integrations/vscode/server.ts`) was verified with unit tests against `LspEngine` and bundled into `dist/repolens.vsix`; live VS Code editor host activation was not tested in this environment.
+- Action version tags in `action.yml` and `docs/workflows/*.yml` should be replaced with reviewed full commit SHAs before production use.
 
 The build warns about a large lazy editor chunk (about 872 KB minified) and the existing Vite paths plugin. The separate TypeScript analysis worker is about 3.49 MB. The framework integration already supplies the paths plugin.
 
