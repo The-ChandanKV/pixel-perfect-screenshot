@@ -129,3 +129,22 @@ export function neighbors(d: Diagram, id: string, depth: number, mode = "both") 
   }
   return seen;
 }
+
+/**
+ * Automatically cluster large graphs by module/folder when total nodes exceed `threshold`,
+ * keeping navigation interactive without losing cross-cluster edge counts.
+ */
+export function clusteredOverview(
+  a: RepositoryAnalysis,
+  threshold = 180,
+  preferredMode: Mode = "module",
+): { diagram: Diagram; clustered: boolean; totalFiles: number } {
+  if (a.files.length <= threshold) {
+    return { diagram: fileGraph(a), clustered: false, totalFiles: a.files.length };
+  }
+  return {
+    diagram: architecture(a, preferredMode),
+    clustered: true,
+    totalFiles: a.files.length,
+  };
+}
