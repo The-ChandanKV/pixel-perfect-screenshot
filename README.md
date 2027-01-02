@@ -5,6 +5,7 @@
 Explore a repository in your browser without an account, API key or cloud database. Start with a folder, a ZIP, a public GitHub repository or the bundled storefront. Follow a dependency to its source, see which modules rely on it, and export the findings.
 
 ![RepoLens landing page with the live storefront graph](docs/screenshots/landing.png)
+![RepoLens CI](https://github.com/The-ChandanKV/Repolens/actions/workflows/ci.yml/badge.svg)
 
 ## Run locally
 
