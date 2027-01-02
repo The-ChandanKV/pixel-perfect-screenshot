@@ -3,6 +3,9 @@ import { GitCompare, RefreshCw } from "lucide-react";
 import type { RepositoryAnalysis as Analysis } from "../../types/repository";
 import { snapshot, useProject, useWorkspace, saveProject } from "../../stores/workspace";
 import { compare, changeColors } from "../../services/compare";
+import { buildReviewSummary, diffLines } from "../../services/diff";
+import { download } from "../../services/exportService";
+import { toast } from "sonner";
 import {
   activity,
   loadRevision,
@@ -16,20 +19,62 @@ import { architecture, type Diagram } from "../../services/graphService";
 import { Title, FileLink } from "../common/Common";
 import { Canvas } from "../graph/Canvas";
 import { Cards, Rows, Switcher } from "./Shared";
+import type { SourceInput } from "../../types/repository";
 
-type Result = { before: Analysis; after: Analysis; label: string };
+type Result = {
+  before: Analysis;
+  after: Analysis;
+  label: string;
+  beforeSources?: SourceInput[];
+  afterSources?: SourceInput[];
+  prNumber?: number;
+  headSha?: string;
+};
 type Frame = { commit: Commit; diagram: Diagram; files: number; cycles: number };
 function Difference({ result }: { result: Result }) {
-  const { before, after, label } = result,
+  const { before, after, label, beforeSources, afterSources, prNumber, headSha } = result,
     [filter, set] = useState(""),
-    [focus, pick] = useState("");
+    [focus, pick] = useState(""),
+    [diffFile, setDiffFile] = useState(""),
+    [confirmWrite, setConfirmWrite] = useState(false),
+    [writeToken, setWriteToken] = useState(""),
+    [writeTargetPr, setWriteTargetPr] = useState(prNumber ? String(prNumber) : ""),
+    [writeStatus, setWriteStatus] = useState("");
+  const project = useProject();
+  const repo = project.github;
   const diff = useMemo(() => compare(before, after), [before, after]);
+  const summary = useMemo(
+    () =>
+      buildReviewSummary(label, before, after, {
+        ...(beforeSources ? { beforeSources } : {}),
+        ...(afterSources ? { afterSources } : {}),
+        ...(project.rules ? { rules: project.rules } : {}),
+        ...(project.testMap ? { testMap: project.testMap } : {}),
+      }),
+    [label, before, after, beforeSources, afterSources, project.rules, project.testMap],
+  );
   const rows = [...diff.changes];
-  const current = useProject().analysis;
+  const current = project.analysis;
   const matches = rows.filter(
     ([file, status]) =>
       !filter || status === filter || file.toLowerCase().includes(filter.toLowerCase()),
   );
+  const beforeSrcMap = useMemo(
+    () => new Map((beforeSources ?? []).map((s) => [s.path, s.content])),
+    [beforeSources],
+  );
+  const afterSrcMap = useMemo(
+    () => new Map((afterSources ?? []).map((s) => [s.path, s.content])),
+    [afterSources],
+  );
+  const lineDiff = useMemo(() => {
+    if (!diffFile) return [];
+    const oldText = beforeSrcMap.get(diffFile) ?? "";
+    const newText = afterSrcMap.get(diffFile) ?? "";
+    if (!oldText && !newText) return [];
+    return diffLines(oldText, newText, 3);
+  }, [diffFile, beforeSrcMap, afterSrcMap]);
+
   return (
     <section className="stack">
       <h2>{label}</h2>
@@ -49,6 +94,187 @@ function Difference({ result }: { result: Result }) {
           </button>
         ))}
       </div>
+      {summary.renames.length > 0 && (
+        <div className="notice">
+          <strong>Detected renames ({summary.renames.length}):</strong>{" "}
+          {summary.renames
+            .map((r) => `${r.from} → ${r.to} (${Math.round(r.similarity * 100)}%)`)
+            .join(" · ")}
+        </div>
+      )}
+      {summary.riskItems.length > 0 && (
+        <details className="panel" open>
+          <summary>Elevated dependency risk · {summary.riskItems.length} file(s)</summary>
+          {summary.riskItems.map((r) => (
+            <p key={r.file}>
+              <strong className="red">Risk {r.score}</strong> ·{" "}
+              <button className="underline" onClick={() => pick(r.file)}>
+                {r.file}
+              </button>{" "}
+              — {r.reasons.join("; ")}
+            </p>
+          ))}
+        </details>
+      )}
+      <details className="panel">
+        <summary>
+          Review summary · Health {summary.beforeScore} → {summary.afterScore} · +
+          {summary.addedEdges.length}/-{summary.removedEdges.length} relationships
+        </summary>
+        <div className="row" style={{ marginTop: 8 }}>
+          <button
+            className="btn"
+            onClick={() =>
+              navigator.clipboard.writeText(summary.markdown).then(
+                () => toast.success("Review summary copied."),
+                () => toast.error("Clipboard unavailable."),
+              )
+            }
+          >
+            Copy Markdown
+          </button>
+          <button
+            className="btn"
+            onClick={() => download("review-summary.md", summary.markdown, "text/markdown")}
+          >
+            Download Markdown
+          </button>
+        </div>
+        <pre style={{ marginTop: 8, overflow: "auto", maxHeight: 280 }}>{summary.markdown}</pre>
+        {repo && canAuthenticate() && (
+          <details className="panel" style={{ marginTop: 12 }}>
+            <summary>Opt-in: Post summary comment to GitHub PR (requires confirmation)</summary>
+            <p>
+              Target repository: <code>{repo.slug}</code> · Endpoint:{" "}
+              <code>
+                https://api.github.com/repos/{repo.slug}/issues/{writeTargetPr || "<pr>"}/comments
+              </code>
+              . Tokens stay in tab memory only and are never saved.
+            </p>
+            <div className="row">
+              <input
+                aria-label="Target PR number"
+                placeholder="PR number"
+                inputMode="numeric"
+                value={writeTargetPr}
+                onChange={(e) => {
+                  setWriteTargetPr(e.target.value);
+                  setConfirmWrite(false);
+                }}
+              />
+              <input
+                type="password"
+                aria-label="GitHub write token"
+                autoComplete="off"
+                placeholder="Token with pull_requests:write"
+                value={writeToken}
+                onChange={(e) => {
+                  setWriteToken(e.target.value);
+                  setConfirmWrite(false);
+                }}
+              />
+            </div>
+            <label>
+              <input
+                type="checkbox"
+                checked={confirmWrite}
+                onChange={(e) => setConfirmWrite(e.target.checked)}
+              />{" "}
+              I confirm posting the exact review summary above to <strong>{repo.slug}</strong> PR #
+              {writeTargetPr || "?"}
+            </label>
+            <div className="row">
+              <button
+                className="btn primary"
+                disabled={!confirmWrite || !writeToken || !/^[1-9]\d{0,8}$/.test(writeTargetPr)}
+                onClick={async () => {
+                  setWriteStatus("Sending...");
+                  try {
+                    const res = await fetch("/api/github-write", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${writeToken}`,
+                      },
+                      body: JSON.stringify({
+                        action: "comment",
+                        repo: repo.slug,
+                        pullNumber: Number(writeTargetPr),
+                        body: summary.markdown,
+                        confirmed: true,
+                      }),
+                    });
+                    const data = (await res.json()) as {
+                      ok?: boolean;
+                      url?: string;
+                      error?: string;
+                    };
+                    if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+                    setWriteStatus(`Posted: ${data.url ?? "success"}`);
+                    setConfirmWrite(false);
+                    setWriteToken("");
+                  } catch (err) {
+                    setWriteStatus(`Error: ${(err as Error).message}`);
+                  }
+                }}
+              >
+                Confirm & Post Comment
+              </button>
+              {headSha && (
+                <button
+                  className="btn"
+                  disabled={!confirmWrite || !writeToken}
+                  onClick={async () => {
+                    setWriteStatus("Creating check run...");
+                    try {
+                      const res = await fetch("/api/github-write", {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                          Authorization: `Bearer ${writeToken}`,
+                        },
+                        body: JSON.stringify({
+                          action: "check",
+                          repo: repo.slug,
+                          headSha,
+                          name: "RepoLens Review",
+                          conclusion: summary.introducedCycles.length
+                            ? "action_required"
+                            : "success",
+                          summary: summary.markdown,
+                          annotations: summary.riskItems.slice(0, 20).map((r) => ({
+                            path: r.file,
+                            start_line: 1,
+                            end_line: 1,
+                            annotation_level: "warning" as const,
+                            title: `Elevated risk (${r.score})`,
+                            message: r.reasons.join("; "),
+                          })),
+                          confirmed: true,
+                        }),
+                      });
+                      const data = (await res.json()) as {
+                        ok?: boolean;
+                        url?: string;
+                        error?: string;
+                      };
+                      if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+                      setWriteStatus(`Check run posted: ${data.url ?? "success"}`);
+                      setConfirmWrite(false);
+                      setWriteToken("");
+                    } catch (err) {
+                      setWriteStatus(`Error: ${(err as Error).message}`);
+                    }
+                  }}
+                >
+                  Confirm & Post Check Run
+                </button>
+              )}
+            </div>
+            {writeStatus && <small role="status">{writeStatus}</small>}
+          </details>
+        )}
+      </details>
       {rows.some(([, s]) => s === "Unverified") ? (
         <p>Older snapshots lack fingerprints. Re-import to verify unchanged sizes.</p>
       ) : null}
@@ -93,9 +319,20 @@ function Difference({ result }: { result: Result }) {
           render={([path, status]) => (
             <>
               <span style={{ color: changeColors[status] }}>{status}</span>
-              <button className="grow text-left" onClick={() => pick(path)}>
+              <button
+                className="grow text-left"
+                onClick={() => {
+                  pick(path);
+                  if (beforeSrcMap.has(path) || afterSrcMap.has(path)) setDiffFile(path);
+                }}
+              >
                 {path}
               </button>
+              {(beforeSrcMap.has(path) || afterSrcMap.has(path)) && (
+                <button className="btn" onClick={() => setDiffFile(diffFile === path ? "" : path)}>
+                  Diff
+                </button>
+              )}
               {((current === before && status !== "Added") ||
                 (current === after && status !== "Removed")) && (
                 <FileLink path={path} label="Source" />
@@ -104,6 +341,42 @@ function Difference({ result }: { result: Result }) {
           )}
         />
       </section>
+      {diffFile && (
+        <section className="panel stack">
+          <div className="row">
+            <h2 className="grow">Line diff · {diffFile}</h2>
+            <FileLink path={diffFile} label="Open source" />
+            <button className="btn" onClick={() => setDiffFile("")}>
+              Close
+            </button>
+          </div>
+          {lineDiff.length === 0 ? (
+            <p>No line-level changes available (source text may not be stored in memory).</p>
+          ) : (
+            <pre style={{ overflow: "auto", maxHeight: 380, fontSize: 12 }}>
+              {lineDiff.map((ln, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    background:
+                      ln.type === "add"
+                        ? "#16a34a26"
+                        : ln.type === "remove"
+                          ? "#dc262626"
+                          : "transparent",
+                  }}
+                >
+                  <span style={{ opacity: 0.6, display: "inline-block", width: 72 }}>
+                    {ln.oldLine ?? ""} {ln.newLine ?? ""}
+                  </span>
+                  {ln.type === "add" ? "+ " : ln.type === "remove" ? "- " : "  "}
+                  {ln.text}
+                </div>
+              ))}
+            </pre>
+          )}
+        </section>
+      )}
     </section>
   );
 }
@@ -196,11 +469,26 @@ export function Changes() {
     history(data);
     return data;
   }
-  function compareRefs(left: string, right: string, label: string, fork?: string) {
+  function compareRefs(
+    left: string,
+    right: string,
+    label: string,
+    fork?: string,
+    prNumber?: number,
+    headSha?: string,
+  ) {
     return async (signal: AbortSignal) => {
       const before = await loadRevision({ slug: repo!.slug, ref: left }, signal, report);
       const after = await loadRevision({ slug: fork || repo!.slug, ref: right }, signal, report);
-      set({ before: before.analysis, after: after.analysis, label });
+      set({
+        before: before.analysis,
+        after: after.analysis,
+        label,
+        ...(before.sourceFiles ? { beforeSources: before.sourceFiles } : {}),
+        ...(after.sourceFiles ? { afterSources: after.sourceFiles } : {}),
+        ...(prNumber ? { prNumber } : {}),
+        ...(headSha ? { headSha } : {}),
+      });
     };
   }
   return (
@@ -226,7 +514,13 @@ export function Changes() {
                   positions: p.positions,
                   bookmarks: p.bookmarks,
                 });
-                set({ before: p.analysis, after, label: "Since last refresh" });
+                set({
+                  before: p.analysis,
+                  after,
+                  label: "Since last refresh",
+                  ...(p.sourceFiles ? { beforeSources: p.sourceFiles } : {}),
+                  ...(next.sourceFiles ? { afterSources: next.sourceFiles } : {}),
+                });
               })
             }
           >
@@ -336,7 +630,13 @@ export function Changes() {
                     const old = await snapshot(other);
                     signal.throwIfAborted();
                     if (!old) throw Error("Baseline no longer available.");
-                    set({ before: old.analysis, after: p.analysis, label: "Project comparison" });
+                    set({
+                      before: old.analysis,
+                      after: p.analysis,
+                      label: "Project comparison",
+                      ...(old.sourceFiles ? { beforeSources: old.sourceFiles } : {}),
+                      ...(p.sourceFiles ? { afterSources: p.sourceFiles } : {}),
+                    });
                   })
                 }
               >
@@ -414,6 +714,8 @@ export function Changes() {
                       pr.head,
                       "#" + pull + " · " + pr.title,
                       pr.fork,
+                      Number(pull),
+                      pr.head,
                     )(signal);
                   })
                 }

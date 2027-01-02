@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as ApiGithubRouteImport } from './routes/api.github'
+import { Route as ApiGithubWriteRouteImport } from './routes/api.github-write'
 import { Route as ApiHistoryRouteImport } from './routes/api.history'
 import { Route as ProjectIdRouteImport } from './routes/project.$id'
 import { Route as ProjectIdIndexRouteImport } from './routes/project.$id.index'
@@ -47,6 +48,11 @@ const WorkspaceRoute = WorkspaceRouteImport.update({
 const ApiGithubRoute = ApiGithubRouteImport.update({
   id: '/api/github',
   path: '/api/github',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGithubWriteRoute = ApiGithubWriteRouteImport.update({
+  id: '/api/github-write',
+  path: '/api/github-write',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHistoryRoute = ApiHistoryRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/api/github-write': typeof ApiGithubWriteRoute
   '/api/history': typeof ApiHistoryRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/api/github-write': typeof ApiGithubWriteRoute
   '/api/history': typeof ApiHistoryRoute
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
   '/project/$id/assistant': typeof ProjectIdAssistantRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/workspace': typeof WorkspaceRoute
   '/api/github': typeof ApiGithubRoute
+  '/api/github-write': typeof ApiGithubWriteRoute
   '/api/history': typeof ApiHistoryRoute
   '/project/$id': typeof ProjectIdRouteWithChildren
   '/project/$id/architecture': typeof ProjectIdArchitectureRoute
@@ -195,6 +204,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workspace'
     | '/api/github'
+    | '/api/github-write'
     | '/api/history'
     | '/project/$id'
     | '/project/$id/architecture'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workspace'
     | '/api/github'
+    | '/api/github-write'
     | '/api/history'
     | '/project/$id/architecture'
     | '/project/$id/assistant'
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workspace'
     | '/api/github'
+    | '/api/github-write'
     | '/api/history'
     | '/project/$id'
     | '/project/$id/architecture'
@@ -258,6 +270,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   WorkspaceRoute: typeof WorkspaceRoute
   ApiGithubRoute: typeof ApiGithubRoute
+  ApiGithubWriteRoute: typeof ApiGithubWriteRoute
   ApiHistoryRoute: typeof ApiHistoryRoute
   ProjectIdRoute: typeof ProjectIdRouteWithChildren
 }
@@ -290,6 +303,13 @@ declare module '@tanstack/react-router' {
       path: '/api/github'
       fullPath: '/api/github'
       preLoaderRoute: typeof ApiGithubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/github-write': {
+      id: '/api/github-write'
+      path: '/api/github-write'
+      fullPath: '/api/github-write'
+      preLoaderRoute: typeof ApiGithubWriteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/history': {
@@ -441,6 +461,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   WorkspaceRoute: WorkspaceRoute,
   ApiGithubRoute: ApiGithubRoute,
+  ApiGithubWriteRoute: ApiGithubWriteRoute,
   ApiHistoryRoute: ApiHistoryRoute,
   ProjectIdRoute: ProjectIdRouteWithChildren,
 }
