@@ -6,6 +6,8 @@ import type {
   SourceInput,
 } from "../types/repository";
 import { collectDetails } from "./quality";
+import { scanSecurity } from "./security";
+import { buildDependencyInventory, type Advisory } from "./dependencies";
 import { parseFile } from "./parser";
 import { buildDependencyEdges, configs, packageName } from "./resolver";
 import { findCircularGroups, indexEdges } from "./graph";
@@ -20,6 +22,8 @@ export type AnalysisOptions = {
   fileLimit?: number;
   ignores?: string[];
   warnings?: string[];
+  advisories?: Advisory[];
+  licenseAllowlist?: string[];
 };
 
 export async function analyzeRepository(
@@ -265,6 +269,13 @@ export async function analyzeRepository(
     packageDependencies,
     issues,
     detail: collectDetails(files, eligible),
+    security: scanSecurity(files, eligible, edges),
+    inventory: buildDependencyInventory(
+      files,
+      eligible,
+      options.licenseAllowlist,
+      options.advisories,
+    ),
     warnings,
     metrics: {
       totalFiles: files.length,
