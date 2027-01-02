@@ -127,6 +127,54 @@ export function diagramFor(a: Analysis, mode: string, entry: string, depth: numb
           to = owner(e.target);
         if (from && to && to !== from) connect(from, to);
       }
+  } else if (mode === "Entry → API → DB") {
+    const routes = a.detail?.api ?? [];
+    const tables = a.detail?.tables ?? [];
+    const tableNames = new Set(tables.map((t) => t.name));
+    const entryCandidates = a.files
+      .filter((f) => /(?:^|\/)(?:main|app|index|server)\.[jt]sx?$/i.test(f.path))
+      .slice(0, 6);
+    for (const ef of entryCandidates) {
+      node("entry:" + ef.path, ef.name, "Entry · " + ef.path, "#22d3ee", ef.path, 1);
+    }
+    for (const [i, r] of routes.entries()) {
+      const id = "api:" + i;
+      node(
+        id,
+        `${r.method} ${r.route}`,
+        `${r.side} · ${r.file}`,
+        r.side === "handler" ? "#34d399" : "#38bdf8",
+        r.file,
+        r.line,
+      );
+      for (const ef of entryCandidates) {
+        if (ef.path === r.file || (outgoing.get(ef.path) ?? []).includes(r.file)) {
+          connect("entry:" + ef.path, id);
+        }
+      }
+      if (r.side === "handler") {
+        for (const dep of outgoing.get(r.file) ?? []) {
+          const svcId = "svc:" + dep;
+          node(svcId, dep.split("/").at(-1)!, "Service · " + dep, "#c084fc", dep, 1);
+          connect(id, svcId);
+          for (const t of tables) {
+            if (
+              dep.toLowerCase().includes(t.name.toLowerCase().replace(/s$/, "")) ||
+              t.file === dep
+            ) {
+              node("db:" + t.name, t.name, "Table · " + t.file, "#f59e0b", t.file, t.line);
+              connect(svcId, "db:" + t.name);
+            }
+          }
+        }
+      }
+    }
+    for (const t of tables) {
+      node("db:" + t.name, t.name, "Table · " + t.file, "#f59e0b", t.file, t.line);
+      for (const ref of t.refs) {
+        if (tableNames.has(ref)) connect("db:" + t.name, "db:" + ref);
+      }
+    }
   }
   return { diagram: { items: [...nodes.values()], wires: [...wires.values()] }, links };
 }

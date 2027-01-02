@@ -149,6 +149,8 @@ const hints: Record<string, string> = {
     "SQL CREATE TABLE and Prisma models. Arrows point from a foreign key to the referenced table.",
   "API flow":
     "Literal HTTP requests → matching route handlers → imported service files. Dynamic routes may be missing.",
+  "Entry → API → DB":
+    "Unified static flow linking entry files → API routes → service modules → SQL/Prisma tables.",
   "Execution paths": "Static import paths from the chosen entry. Runtime order may differ.",
   Workspaces:
     "Local package.json workspaces connected by declared dependencies and resolved imports.",

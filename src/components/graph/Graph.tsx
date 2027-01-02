@@ -11,6 +11,13 @@ import {
 } from "@/stores/workspace";
 import { useProjectNav, useDebounced } from "@/hooks/useProjectNav";
 import { fileGraph, architecture, neighbors, subset } from "@/services/graphService";
+import {
+  decodeShareableQuery,
+  encodeShareableQuery,
+  runGraphQuery,
+  type GraphQueryKind,
+  type SavedQuery,
+} from "@/services/graphQuery";
 import { Canvas } from "./Canvas";
 import { Inspector } from "./Inspector";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "../ui/resizable";
@@ -33,6 +40,15 @@ export function Graph() {
   const [direction, orient] = useState(settings.direction),
     [depth, depthSet] = useState(0),
     [mode, view] = useState("both");
+  const [queryOpen, setQueryOpen] = useState(false);
+  const [qKind, setQKind] = useState<GraphQueryKind>("cycles");
+  const [qName, setQName] = useState("");
+  const [qFrom, setQFrom] = useState("");
+  const [qTo, setQTo] = useState("");
+  const [qFilter, setQFilter] = useState("");
+  const [qLang, setQLang] = useState("");
+  const [qImport, setQImport] = useState("");
+  const [qResult, setQResult] = useState<ReturnType<typeof runGraphQuery>>();
   const [menu, show] = useState<{ id: string; x: number; y: number }>();
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -115,6 +131,9 @@ export function Graph() {
           placeholder="Find a file…"
           aria-label="Search nodes"
         />
+        <button className="btn" onClick={() => setQueryOpen(!queryOpen)}>
+          Queries
+        </button>
         <button className="btn" onClick={() => toggle(!filters)}>
           <SlidersHorizontal />
           Filters
@@ -137,6 +156,167 @@ export function Graph() {
           <PanelRight />
         </button>
       </div>
+      {queryOpen && (
+        <div
+          className="toolbar filters"
+          style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}
+        >
+          <div className="row" style={{ flexWrap: "wrap" }}>
+            <input
+              placeholder="Query name"
+              value={qName}
+              onChange={(e) => setQName(e.target.value)}
+            />
+            <select
+              aria-label="Query kind"
+              value={qKind}
+              onChange={(e) => setQKind(e.target.value as GraphQueryKind)}
+            >
+              <option value="cycles">Cycles</option>
+              <option value="paths">Shortest path</option>
+              <option value="dependencies">Dependencies</option>
+              <option value="dependents">Dependents</option>
+              <option value="api">API routes</option>
+              <option value="findings">Findings</option>
+              <option value="language">Language relationships</option>
+            </select>
+            {qKind === "paths" && (
+              <>
+                <input
+                  placeholder="From file"
+                  value={qFrom}
+                  onChange={(e) => setQFrom(e.target.value)}
+                />
+                <input placeholder="To file" value={qTo} onChange={(e) => setQTo(e.target.value)} />
+              </>
+            )}
+            {(qKind === "dependencies" || qKind === "dependents") && (
+              <input
+                placeholder="Target file"
+                value={qFrom}
+                onChange={(e) => setQFrom(e.target.value)}
+              />
+            )}
+            {qKind === "language" && (
+              <select value={qLang} onChange={(e) => setQLang(e.target.value)}>
+                <option value="">All languages</option>
+                {a.metrics.languages.map((l) => (
+                  <option key={l.language}>{l.language}</option>
+                ))}
+              </select>
+            )}
+            <input
+              placeholder="Filter text"
+              value={qFilter}
+              onChange={(e) => setQFilter(e.target.value)}
+            />
+            <button
+              className="btn primary"
+              onClick={() => {
+                const qObj: SavedQuery = {
+                  id: String(Date.now()),
+                  name: qName.trim() || qKind,
+                  kind: qKind,
+                  createdAt: new Date().toISOString(),
+                  ...(qFrom ? { from: qFrom, target: qFrom } : {}),
+                  ...(qTo ? { to: qTo } : {}),
+                  ...(qFilter ? { filter: qFilter } : {}),
+                  ...(qLang ? { language: qLang } : {}),
+                };
+                const res = runGraphQuery(qObj, a, p.rules);
+                setQResult(res);
+                if (res.highlightedFiles[0]) selectFile(res.highlightedFiles[0]);
+              }}
+            >
+              Run query
+            </button>
+            <button
+              className="btn"
+              onClick={() => {
+                const qObj: SavedQuery = {
+                  id: String(Date.now()),
+                  name: qName.trim() || qKind,
+                  kind: qKind,
+                  createdAt: new Date().toISOString(),
+                  ...(qFrom ? { from: qFrom, target: qFrom } : {}),
+                  ...(qTo ? { to: qTo } : {}),
+                  ...(qFilter ? { filter: qFilter } : {}),
+                  ...(qLang ? { language: qLang } : {}),
+                };
+                patchProject({ queries: [...(p.queries ?? []), qObj] });
+                toast.success("Query saved locally.");
+              }}
+            >
+              Save
+            </button>
+            <input
+              placeholder="Paste shared query…"
+              value={qImport}
+              onChange={(e) => setQImport(e.target.value)}
+            />
+            <button
+              className="btn"
+              disabled={!qImport.trim()}
+              onClick={() => {
+                try {
+                  const decoded = decodeShareableQuery(qImport);
+                  patchProject({
+                    queries: [...(p.queries ?? []), { ...decoded, id: String(Date.now()) }],
+                  });
+                  setQImport("");
+                  toast.success(`Imported query "${decoded.name}".`);
+                } catch (err) {
+                  toast.error((err as Error).message);
+                }
+              }}
+            >
+              Import
+            </button>
+          </div>
+          {!!p.queries?.length && (
+            <div className="row" style={{ flexWrap: "wrap" }}>
+              {p.queries.map((sq) => (
+                <div key={sq.id} className="row">
+                  <button className="btn" onClick={() => setQResult(runGraphQuery(sq, a, p.rules))}>
+                    {sq.name}
+                  </button>
+                  <button
+                    className="btn"
+                    title="Copy shareable string (contains query filters/paths)"
+                    onClick={() =>
+                      navigator.clipboard.writeText(encodeShareableQuery(sq)).then(
+                        () =>
+                          toast.success("Shareable query copied (review paths before sharing)."),
+                        () => toast.error("Clipboard unavailable."),
+                      )
+                    }
+                  >
+                    Share
+                  </button>
+                  <button
+                    title="Delete saved query"
+                    onClick={() =>
+                      patchProject({ queries: (p.queries ?? []).filter((x) => x.id !== sq.id) })
+                    }
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          {qResult && (
+            <div className="notice">
+              <strong>{qResult.summary}</strong>{" "}
+              {qResult.rows.slice(0, 8).map((r, i) => (
+                <button key={i} className="underline ml-2" onClick={() => r.file && choose(r.file)}>
+                  {r.title}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {filters && (
         <div className="toolbar filters">
           <button

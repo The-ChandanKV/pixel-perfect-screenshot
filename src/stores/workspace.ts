@@ -126,7 +126,22 @@ export async function snapshot(id: string) {
   return memory.get(id) ?? (await readProject(id));
 }
 export function patchProject(
-  fields: Partial<Pick<StoredProject, "positions" | "bookmarks" | "notes" | "views" | "rules">>,
+  fields: Partial<
+    Pick<
+      StoredProject,
+      | "positions"
+      | "bookmarks"
+      | "notes"
+      | "views"
+      | "rules"
+      | "boundaries"
+      | "history"
+      | "queries"
+      | "testMap"
+      | "sarif"
+      | "advisories"
+    >
+  >,
 ) {
   const p = state().project!;
   const project = { ...p, ...fields };
