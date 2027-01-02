@@ -1,14 +1,18 @@
 {
   "name": "repolens-local",
   "displayName": "RepoLens Local",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "repolens-local",
-  "description": "Analyze the active workspace locally and open a self-contained report.",
+  "description": "Local Language Server Protocol integration with diagnostics, hover, definitions, references, dependency previews, and offline workspace reports.",
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": [
-    "Visualization"
+    "Visualization",
+    "Linters"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
   ],
   "main": "./extension.cjs",
   "capabilities": {
@@ -21,6 +25,10 @@
       {
         "command": "repolens.analyze",
         "title": "RepoLens: Analyze Workspace"
+      },
+      {
+        "command": "repolens.showDeps",
+        "title": "RepoLens: Preview Dependencies & Dependents"
       }
     ]
   }

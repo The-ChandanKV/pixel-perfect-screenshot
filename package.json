@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "benchmark": "bun scripts/benchmark.ts",
     "analyze": "bun scripts/cli.ts",
-    "extension": "bun build integrations/vscode/extension.ts --external vscode --target=node --format=cjs --outfile=dist/extension.cjs && bun scripts/vsix.ts",
+    "extension": "bun build integrations/vscode/extension.ts --external vscode --target=node --format=cjs --outfile=dist/extension.cjs && bun build integrations/vscode/server.ts --target=node --format=cjs --outfile=dist/server.cjs && bun scripts/vsix.ts",
     "start": "node .output/server/index.mjs",
     "test:watch": "vitest"
   },

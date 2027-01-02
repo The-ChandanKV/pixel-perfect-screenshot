@@ -21,6 +21,7 @@ const types =
 const files: Record<string, Uint8Array> = {
   "extension/package.json": strToU8(pkg),
   "extension/extension.cjs": await readFile("dist/extension.cjs"),
+  "extension/server.cjs": await readFile("dist/server.cjs"),
   "extension.vsixmanifest": strToU8(manifest),
   "[Content_Types].xml": strToU8(types),
 };
